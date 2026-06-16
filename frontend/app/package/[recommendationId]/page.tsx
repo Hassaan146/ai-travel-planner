@@ -3,10 +3,11 @@
 import { useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
 import { use, useEffect, useMemo, useState } from "react";
-import { ArrowLeft, BadgeCheck, CircleDollarSign, Hotel, Mail, Plane, ShieldCheck, Star } from "lucide-react";
+import { ArrowLeft, BadgeCheck, BellRing, CircleDollarSign, Hotel, Mail, Plane, ShieldCheck, Star } from "lucide-react";
 import Link from "next/link";
 
 import { ScoreBar } from "@/components/ScoreBar";
+import { TripAlertPanel } from "@/components/TripAlertPanel";
 import { getRecommendations, sendConfirmationEmail } from "@/lib/api";
 
 type PackagePageProps = {
@@ -104,6 +105,8 @@ export default function PackagePage({ params }: PackagePageProps) {
               <InfoBlock title="Main compromise" body={pkg.main_tradeoff} />
               <InfoBlock title="Best months" body={pkg.best_months.join(", ")} />
               <InfoBlock title="Confidence" body={`${pkg.confidence_level} confidence based on ${pkg.sources.length} source packet(s).`} />
+              <InfoBlock title="Visa feasibility" body={pkg.visa_notes || `${pkg.visa_feasibility} — verify entry rules before booking.`} />
+              <InfoBlock title="Data freshness" body={pkg.freshness || `${pkg.data_origin} data.`} />
             </div>
           </Panel>
 
@@ -167,6 +170,13 @@ export default function PackagePage({ params }: PackagePageProps) {
               </button>
             </div>
             {status ? <p className="mt-3 text-sm text-gray-600">{status}</p> : null}
+          </Panel>
+
+          <Panel title="Trip disruption check" icon={<BellRing />}>
+            <p className="mb-4 text-sm text-gray-500">
+              Simulate a flight or hotel disruption for this saved trip. Creates an alert and can email it to you.
+            </p>
+            <TripAlertPanel recommendationId={pkg.id} />
           </Panel>
         </aside>
       </section>

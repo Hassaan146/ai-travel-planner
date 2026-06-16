@@ -1,28 +1,39 @@
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, Request
 
-from app.agents.recommendation_graph import run_recommendation_graph
-from app.models.travel import RecommendationResponse
-from app.services.in_memory_store import recommendations, travel_requests
+from app.core.rate_limit import ai_rate_limit
+from app.dependencies import get_repo
+from app.domain.interfaces import TravelRepository
+from app.models.travel import RecommendationResponse, RefineRequest
+from app.services import recommendation_service as svc
 
 router = APIRouter()
 
 
 @router.post("/run/{request_id}", response_model=RecommendationResponse)
-def run_recommendations(request_id: UUID) -> RecommendationResponse:
-    request = travel_requests.get(request_id)
-    if not request:
-        raise HTTPException(status_code=404, detail="Travel request not found")
-    response = run_recommendation_graph(request)
-    recommendations[request_id] = response
-    return response
+@ai_rate_limit
+def run_recommendations(
+    request: Request,  # required by the rate limiter
+    request_id: UUID,
+    repo: TravelRepository = Depends(get_repo),
+) -> RecommendationResponse:
+    return svc.run_recommendations(request_id, repo)
 
 
 @router.get("/{request_id}", response_model=RecommendationResponse)
-def get_recommendations(request_id: UUID) -> RecommendationResponse:
-    response = recommendations.get(request_id)
-    if not response:
-        raise HTTPException(status_code=404, detail="Recommendations not found")
-    return response
+def get_recommendations(
+    request_id: UUID, repo: TravelRepository = Depends(get_repo)
+) -> RecommendationResponse:
+    return svc.get_recommendations(request_id, repo)
 
+
+@router.post("/{recommendation_id}/refine", response_model=RecommendationResponse)
+@ai_rate_limit
+def refine_recommendations(
+    request: Request,  # required by the rate limiter
+    recommendation_id: UUID,
+    payload: RefineRequest,
+    repo: TravelRepository = Depends(get_repo),
+) -> RecommendationResponse:
+    return svc.refine_recommendations(recommendation_id, payload, repo)

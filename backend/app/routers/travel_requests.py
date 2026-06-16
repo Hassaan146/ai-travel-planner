@@ -1,24 +1,24 @@
-from uuid import UUID, uuid4
+from uuid import UUID
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends
 
+from app.dependencies import get_repo
+from app.domain.interfaces import TravelRepository
 from app.models.travel import TravelRequestCreate, TravelRequestRead
-from app.services.in_memory_store import travel_requests
+from app.services import recommendation_service as svc
 
 router = APIRouter()
 
 
 @router.post("", response_model=TravelRequestRead)
-def create_travel_request(payload: TravelRequestCreate) -> TravelRequestRead:
-    request = TravelRequestRead(id=uuid4(), **payload.model_dump())
-    travel_requests[request.id] = request
-    return request
+def create_travel_request(
+    payload: TravelRequestCreate, repo: TravelRepository = Depends(get_repo)
+) -> TravelRequestRead:
+    return svc.create_travel_request(payload, repo)
 
 
 @router.get("/{request_id}", response_model=TravelRequestRead)
-def get_travel_request(request_id: UUID) -> TravelRequestRead:
-    request = travel_requests.get(request_id)
-    if not request:
-        raise HTTPException(status_code=404, detail="Travel request not found")
-    return request
-
+def get_travel_request(
+    request_id: UUID, repo: TravelRepository = Depends(get_repo)
+) -> TravelRequestRead:
+    return svc.get_travel_request(request_id, repo)
