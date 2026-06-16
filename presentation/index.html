@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Travel Planner — AI Hackathon</title>
+
+  <!-- Reveal.js from cdnjs -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/theme/black.min.css" id="theme" />
+
+  <style>
+    /* ===== GLOBAL THEME OVERRIDES ===== */
+    :root {
+      --bg:         #0D1520;
+      --bg-card:    #162032;
+      --bg-card2:   #1a2840;
+      --accent:     #C9A84C;   /* soft gold */
+      --accent2:    #4CC9B0;   /* teal highlight */
+      --text:       #E8EDF5;
+      --text-dim:   #7A90AA;
+      --border:     rgba(201,168,76,0.25);
+    }
+
+    .reveal-viewport { background: var(--bg) !important; }
+    .reveal .slides { font-family: 'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif; }
+    .reveal { color: var(--text); }
+
+    /* slide background */
+    .reveal .slides section { background: transparent; }
+
+    /* headings */
+    .reveal h1, .reveal h2, .reveal h3 { font-weight: 700; letter-spacing: -0.5px; color: var(--text); text-transform: none; }
+    .reveal h1 { font-size: 2.4em; line-height: 1.15; }
+    .reveal h2 { font-size: 1.7em; color: var(--accent); margin-bottom: 0.5em; }
+    .reveal h3 { font-size: 1.1em; color: var(--accent2); margin-bottom: 0.3em; }
+
+    .reveal p, .reveal li { font-size: 0.88em; line-height: 1.65; color: var(--text); }
+    .reveal ul { list-style: none; padding: 0; margin: 0; }
+    .reveal ul li::before { content: "›"; color: var(--accent); font-weight: 700; margin-right: 0.5em; }
+
+    /* gold accent rule */
+    .gold-rule { display: block; width: 60px; height: 3px; background: var(--accent); margin: 0.6em 0 1em 0; border-radius: 2px; }
+
+    /* ===== SLIDE 1 — TITLE ===== */
+    .slide-title { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; text-align: center; }
+    .slide-title .product-name { font-size: 3.1em; font-weight: 800; letter-spacing: -1.5px; color: #fff; line-height: 1; margin-bottom: 0.15em; }
+    .slide-title .tagline { font-size: 1.1em; color: var(--accent); font-style: italic; letter-spacing: 0.5px; margin-bottom: 1.6em; }
+    .slide-title .event-badge { display: inline-block; background: rgba(201,168,76,0.12); border: 1px solid var(--border); border-radius: 20px; padding: 0.28em 1.1em; font-size: 0.75em; color: var(--accent); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 1.8em; }
+    .team-names { display: flex; gap: 1.8em; justify-content: center; flex-wrap: wrap; }
+    .team-name { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 0.55em 1.2em; font-size: 0.78em; color: var(--text-dim); letter-spacing: 0.3px; }
+    .globe-deco { font-size: 3.5em; margin-bottom: 0.2em; opacity: 0.18; }
+
+    /* ===== SLIDE 2 — PROBLEM / SOLUTION ===== */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 2em; align-items: start; margin-top: 0.5em; }
+    .problem-box, .solution-box { background: var(--bg-card); border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 1.4em 1.6em; }
+    .problem-box { border-top: 3px solid #c0392b; }
+    .solution-box { border-top: 3px solid var(--accent2); }
+    .box-label { font-size: 0.68em; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 0.8em; display: block; }
+    .box-label.problem { color: #e74c3c; }
+    .box-label.solution { color: var(--accent2); }
+
+    /* ===== SLIDE 3 — PIPELINE ===== */
+    .pipeline-wrap { margin: 1em 0 1.2em; overflow: hidden; }
+    .pipeline { display: flex; align-items: stretch; gap: 0; justify-content: center; }
+    .pipe-node { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 0.55em 0.7em; text-align: center; flex: 1; min-width: 0; }
+    .pipe-node .step-num { font-size: 0.6em; color: var(--accent); display: block; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+    .pipe-node .step-name { font-size: 0.62em; color: var(--text); display: block; margin-top: 0.2em; line-height: 1.3; }
+    .pipe-arrow { display: flex; align-items: center; color: var(--accent); font-size: 1em; padding: 0 0.25em; flex-shrink: 0; }
+    .stack-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.5em; margin-top: 1em; }
+    .stack-chip { background: var(--bg-card2); border: 1px solid rgba(76,201,176,0.2); border-radius: 6px; padding: 0.35em 0.4em; text-align: center; font-size: 0.58em; color: var(--accent2); font-weight: 600; letter-spacing: 0.3px; }
+
+    /* ===== SLIDE 4 — PATTERNS ===== */
+    .pattern-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8em; margin-top: 0.6em; }
+    .pattern-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 0.8em 1em; }
+    .pattern-name { font-size: 0.7em; font-weight: 700; color: var(--accent); display: block; margin-bottom: 0.25em; }
+    .pattern-where { font-size: 0.6em; color: var(--text-dim); line-height: 1.4; }
+    .grasp-row { display: flex; gap: 0.6em; margin-top: 0.8em; flex-wrap: wrap; }
+    .grasp-chip { background: rgba(76,201,176,0.08); border: 1px solid rgba(76,201,176,0.25); border-radius: 20px; padding: 0.28em 0.75em; font-size: 0.58em; color: var(--accent2); font-weight: 600; letter-spacing: 0.3px; }
+    .stat-badge { display: inline-flex; align-items: center; gap: 0.4em; background: rgba(201,168,76,0.08); border: 1px solid var(--border); border-radius: 8px; padding: 0.5em 1.1em; font-size: 0.72em; color: var(--accent); font-weight: 700; margin-top: 0.9em; }
+
+    /* ===== SLIDE 5 — DEMO ===== */
+    .demo-flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.7em; margin: 0.8em 0 1em; }
+    .demo-step { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 0.8em 0.6em; text-align: center; position: relative; }
+    .demo-step .dstep-icon { font-size: 1.3em; display: block; margin-bottom: 0.3em; }
+    .demo-step .dstep-label { font-size: 0.58em; color: var(--text-dim); line-height: 1.4; }
+    .demo-step .dstep-wow { font-size: 0.54em; color: var(--accent2); font-weight: 700; display: block; margin-top: 0.35em; }
+    .wow-banner { background: rgba(201,168,76,0.07); border: 1px solid var(--border); border-radius: 10px; padding: 0.9em 1.2em; margin-top: 0.5em; }
+    .wow-banner p { font-size: 0.72em; color: var(--text); line-height: 1.6; margin: 0; }
+
+    /* ===== SLIDE 6 — IMPACT ===== */
+    .impact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2em; margin-top: 0.5em; }
+    .impact-card { background: var(--bg-card); border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 1.1em 1.3em; }
+    .impact-card h3 { font-size: 0.78em; color: var(--accent2); margin-bottom: 0.5em; letter-spacing: 0.5px; }
+    .impact-card ul li { font-size: 0.7em; margin-bottom: 0.35em; }
+    .close-band { text-align: center; margin-top: 1.4em; }
+    .close-band .thank-you { font-size: 1.4em; font-weight: 700; color: var(--accent); letter-spacing: 1px; }
+    .close-band .names-final { font-size: 0.72em; color: var(--text-dim); margin-top: 0.5em; letter-spacing: 0.4px; }
+
+    /* ===== UTILITY ===== */
+    .reveal .slides section .fragment { opacity: 0; transition: opacity 0.5s ease; }
+    .reveal .slides section .fragment.visible { opacity: 1; }
+    .text-gold { color: var(--accent); }
+    .text-teal { color: var(--accent2); }
+    .text-dim  { color: var(--text-dim); }
+    .mt-sm { margin-top: 0.5em; }
+    .mt-md { margin-top: 1em; }
+
+    /* Score bar mini (for slide 5) */
+    .score-mini { margin: 0.5em 0; }
+    .score-mini-label { display: flex; justify-content: space-between; font-size: 0.56em; color: var(--text-dim); margin-bottom: 0.2em; }
+    .score-track { height: 5px; background: rgba(255,255,255,0.07); border-radius: 3px; overflow: hidden; }
+    .score-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--accent2), var(--accent)); }
+
+    /* Slide number tweak */
+    .reveal .slide-number { color: var(--text-dim); font-size: 0.5em; background: transparent; }
+  </style>
+</head>
+<body>
+
+<div class="reveal">
+  <div class="slides">
+
+    <!-- ═══════════════════════════════════════════════════════════
+         SLIDE 1 — TITLE
+    ═══════════════════════════════════════════════════════════════ -->
+    <section>
+      <div class="slide-title">
+        <div class="globe-deco fragment fade-in" data-fragment-index="0">✈</div>
+
+        <div class="fragment fade-in" data-fragment-index="1">
+          <div class="event-badge">AI Hackathon 2026</div>
+        </div>
+
+        <p class="product-name fragment fade-up" data-fragment-index="2">AI Travel Planner</p>
+
+        <p class="tagline fragment fade-up" data-fragment-index="3">
+          A decision engine for travel, not a travel blog.
+        </p>
+
+        <span class="gold-rule fragment fade-in" data-fragment-index="4" style="margin: 0 auto 1.4em;"></span>
+
+        <div class="team-names fragment fade-up" data-fragment-index="5">
+          <div class="team-name">Muhammad Abdullah</div>
+          <div class="team-name">Muhammad Hassaan-ul-Mustafa</div>
+          <div class="team-name">Muhammad Ahmed Abbass</div>
+        </div>
+      </div>
+
+      <aside class="notes">
+        [Hassaan] — 30 seconds. Let the slide breathe.
+        "We built a travel decision engine — not another AI that dumps a blog post on you. Given your passport, your budget, and what you care about, it returns ranked packages with score bars, honest confidence levels, and tradeoff guidance."
+        Let the audience read the tagline. Then move on.
+      </aside>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         SLIDE 2 — PROBLEM → SOLUTION
+    ═══════════════════════════════════════════════════════════════ -->
+    <section>
+      <h2>Problem → Solution</h2>
+      <span class="gold-rule"></span>
+
+      <div class="two-col">
+        <div class="problem-box fragment fade-right" data-fragment-index="1">
+          <span class="box-label problem">The Problem</span>
+          <ul>
+            <li>Generic AI gives <strong>one vague answer</strong> — no scores, no sources, no confidence</li>
+            <li>Ignores your <strong>passport country</strong> — recommends places you can't enter easily</li>
+            <li>Ignores your <strong>real budget</strong> — rounds everything to "mid-range"</li>
+            <li>Zero transparency — you can't tell if the advice is stale or wrong</li>
+          </ul>
+        </div>
+
+        <div class="solution-box fragment fade-left" data-fragment-index="2">
+          <span class="box-label solution">Our Solution</span>
+          <ul>
+            <li><strong>Multiple ranked packages</strong> — Safest, Best Budget, Scenic, Balanced, Cultural</li>
+            <li><strong>Passport &amp; visa-aware</strong> — feasibility scored Easy / Medium / Hard</li>
+            <li><strong>Budget-aware</strong> — strict or flexible, shows over-budget % honestly</li>
+            <li><strong>Cited confidence</strong> — source count, freshness, and data origin on every card</li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="fragment fade-up mt-md" data-fragment-index="3" style="text-align:center; font-size:0.8em;">
+        <span class="text-gold">A layman with a Pakistani passport and $2 000</span>
+        should get five realistic options with clear tradeoffs — in under 10 seconds.
+      </p>
+
+      <aside class="notes">
+        [Abdullah] — 60–75 seconds.
+        Lead with the pain: "You ask ChatGPT where to travel. It says 'Europe is beautiful in spring.' That's not an answer."
+        Hit the four problem bullets, then flip to solution.
+        Close on the persona line at the bottom — make it real. "A Pakistani passport holder has visa friction. Our system knows that and weights it."
+        Transition: "Here's how we built the engine that does this."
+      </aside>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         SLIDE 3 — HOW IT WORKS
+    ═══════════════════════════════════════════════════════════════ -->
+    <section>
+      <h2>How It Works</h2>
+      <span class="gold-rule"></span>
+
+      <div class="pipeline-wrap fragment fade-up" data-fragment-index="1">
+        <div class="pipeline">
+          <div class="pipe-node">
+            <span class="step-num">01</span>
+            <span class="step-name">Intake<br>Normalizer</span>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-node">
+            <span class="step-num">02</span>
+            <span class="step-name">Destination<br>Filter</span>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-node">
+            <span class="step-num">03</span>
+            <span class="step-name">Visa<br>Feasibility</span>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-node">
+            <span class="step-num">04</span>
+            <span class="step-name">Research<br>Enrichment</span>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-node">
+            <span class="step-num">05</span>
+            <span class="step-name">Scoring<br>Agent</span>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-node">
+            <span class="step-num">06</span>
+            <span class="step-name">Tradeoff<br>Agent</span>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-node">
+            <span class="step-num">07</span>
+            <span class="step-name">Final<br>Packages</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="fragment fade-up" data-fragment-index="2" style="font-size:0.68em; color:var(--text-dim); text-align:center; margin: 0.4em 0 0.9em;">
+        LangGraph <strong style="color:var(--text)">StateGraph</strong> — GCF compact state flows between nodes (no full transcript re-sent, tokens stay cheap)
+      </p>
+
+      <div class="stack-grid fragment fade-up" data-fragment-index="3">
+        <div class="stack-chip">Next.js 15</div>
+        <div class="stack-chip">FastAPI</div>
+        <div class="stack-chip">LangGraph</div>
+        <div class="stack-chip">Claude AI</div>
+        <div class="stack-chip">Tavily</div>
+        <div class="stack-chip">Supabase</div>
+        <div class="stack-chip">Resend</div>
+      </div>
+
+      <p class="fragment fade-up" data-fragment-index="4" style="font-size:0.6em; text-align:center; color:var(--text-dim); margin-top:0.7em;">
+        Vercel (frontend) &nbsp;·&nbsp; Railway (backend) &nbsp;·&nbsp; Supabase (Postgres + RLS)
+      </p>
+
+      <aside class="notes">
+        [Ahmed] — 75 seconds.
+        Walk the pipeline left to right: "Every user form submission enters Node 1 — intake normalizer. It validates and converts form data into a clean typed JSON profile. Node 2 filters destination candidates from our seeded database. Node 3 scores visa feasibility by passport. Node 4 fires Tavily web search on the top candidates — live data. Node 5 runs weighted scoring across 11 dimensions. Node 6 detects close options and generates tradeoff questions. Node 7 assembles the frontend-ready package JSON."
+        GCF note: "We don't pass the full chat transcript between nodes — we pass a compact structured JSON object. Cheaper, faster, more reliable."
+        Stack grid: call out the key trio — LangGraph orchestration, Claude for qualitative synthesis, Tavily for live research.
+      </aside>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         SLIDE 4 — ENGINEERING QUALITY: GRASP + GOF
+    ═══════════════════════════════════════════════════════════════ -->
+    <section>
+      <h2>Engineering Quality</h2>
+      <span class="gold-rule"></span>
+      <p style="font-size:0.75em; color:var(--text-dim); margin-bottom:0.8em;">
+        Architecture applies <span class="text-gold">Gang of Four</span> + <span class="text-teal">GRASP</span> patterns deliberately — not by accident.
+      </p>
+
+      <div class="pattern-grid">
+        <div class="pattern-card fragment fade-up" data-fragment-index="1">
+          <span class="pattern-name">Repository + Abstract Factory</span>
+          <span class="pattern-where">Swap in-memory ↔ Supabase with zero router changes.<br><code style="font-size:0.85em;color:var(--text-dim)">domain/interfaces.py · repositories/</code></span>
+        </div>
+        <div class="pattern-card fragment fade-up" data-fragment-index="2">
+          <span class="pattern-name">Strategy</span>
+          <span class="pattern-where">Weighted scoring variants &amp; email body templates — swappable without touching callers.<br><code style="font-size:0.85em;color:var(--text-dim)">services/scoring/ · email_templates.py</code></span>
+        </div>
+        <div class="pattern-card fragment fade-up" data-fragment-index="3">
+          <span class="pattern-name">Adapter</span>
+          <span class="pattern-where">Claude / Tavily / Resend / Supabase SDKs all wrapped — one interface, many providers.<br><code style="font-size:0.85em;color:var(--text-dim)">services/* · supabase_repository.py</code></span>
+        </div>
+        <div class="pattern-card fragment fade-up" data-fragment-index="4">
+          <span class="pattern-name">Facade + Template Method</span>
+          <span class="pattern-where">Single orchestration entry point. Uniform LangGraph node lifecycle.<br><code style="font-size:0.85em;color:var(--text-dim)">recommendation_service.py · agents/nodes.py</code></span>
+        </div>
+      </div>
+
+      <div class="grasp-row fragment fade-up" data-fragment-index="5">
+        <span class="grasp-chip">GRASP: Controller</span>
+        <span class="grasp-chip">Information Expert</span>
+        <span class="grasp-chip">Pure Fabrication</span>
+        <span class="grasp-chip">Low Coupling</span>
+        <span class="grasp-chip">High Cohesion</span>
+        <span class="grasp-chip">Protected Variations</span>
+      </div>
+
+      <div class="fragment fade-up" data-fragment-index="6" style="text-align:center;">
+        <span class="stat-badge">
+          ✓ &nbsp;45 passing tests — fully offline, zero API keys needed
+        </span>
+      </div>
+
+      <aside class="notes">
+        [Hassaan] — 90 seconds. This is the differentiator slide — spend the time.
+        "We didn't just wire together APIs. We applied design patterns deliberately."
+        Repository: "You can run this entire app with no database. Swap SUPABASE_URL in and every router just works — zero code change."
+        Strategy: "Scoring is pluggable. A different scoring formula is one class swap."
+        Adapter: "Claude, Tavily, Resend — all behind the same interface. Replace any provider in minutes."
+        Facade: "The recommendation router calls one method. The whole 7-node LangGraph pipeline is hidden behind it."
+        GRASP chips: "Controllers hold zero business logic. Services own behavior. Models own data."
+        Close: "45 tests pass with no internet, no keys — pure deterministic logic. That's what well-structured code looks like."
+      </aside>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         SLIDE 5 — LIVE DEMO / FEATURES
+    ═══════════════════════════════════════════════════════════════ -->
+    <section>
+      <h2>Live Demo</h2>
+      <span class="gold-rule"></span>
+
+      <div class="demo-flow fragment fade-up" data-fragment-index="1">
+        <div class="demo-step">
+          <span class="dstep-icon">🗺</span>
+          <span class="dstep-label">Intake Form</span>
+          <span class="dstep-wow">Passport + Budget + Interests + Priorities</span>
+        </div>
+        <div class="demo-step">
+          <span class="dstep-icon">📦</span>
+          <span class="dstep-label">Ranked Package Cards</span>
+          <span class="dstep-wow">5 typed packages with score bars</span>
+        </div>
+        <div class="demo-step">
+          <span class="dstep-icon">🔍</span>
+          <span class="dstep-label">Visa &amp; Confidence</span>
+          <span class="dstep-wow">Easy/Med/Hard + source count + freshness</span>
+        </div>
+        <div class="demo-step">
+          <span class="dstep-icon">⚖</span>
+          <span class="dstep-label">Tradeoff Refine</span>
+          <span class="dstep-wow">"Pay 15% more for better safety?" → re-ranks live</span>
+        </div>
+        <div class="demo-step">
+          <span class="dstep-icon">📧</span>
+          <span class="dstep-label">Alert + Email</span>
+          <span class="dstep-wow">Trip disruption alert + Resend email confirmation</span>
+        </div>
+      </div>
+
+      <div class="wow-banner fragment fade-up" data-fragment-index="2">
+        <p>
+          <strong style="color:var(--accent)">Score bars across 11 dimensions:</strong>
+          &nbsp;Security · Budget Fit · Hotel Availability · Flight Cost · Hospitality · Review Quality · Visa Ease · Scenery · Weather · Low Discrimination Risk · Return Ticket Feasibility
+        </p>
+      </div>
+
+      <div class="fragment fade-up mt-sm" data-fragment-index="3" style="display:flex; gap:1.4em; justify-content:center; align-items:center;">
+        <div style="flex:1; max-width:260px;">
+          <div class="score-mini">
+            <div class="score-mini-label"><span>Security</span><span>82%</span></div>
+            <div class="score-track"><div class="score-fill" style="width:82%"></div></div>
+          </div>
+          <div class="score-mini">
+            <div class="score-mini-label"><span>Visa Ease</span><span>67%</span></div>
+            <div class="score-track"><div class="score-fill" style="width:67%"></div></div>
+          </div>
+          <div class="score-mini">
+            <div class="score-mini-label"><span>Scenery Match</span><span>91%</span></div>
+            <div class="score-track"><div class="score-fill" style="width:91%"></div></div>
+          </div>
+          <div class="score-mini">
+            <div class="score-mini-label"><span>Budget Fit</span><span>76%</span></div>
+            <div class="score-track"><div class="score-fill" style="width:76%"></div></div>
+          </div>
+        </div>
+        <div style="font-size:0.62em; color:var(--text-dim); max-width:260px; line-height:1.6;">
+          Each card shows <span class="text-teal">data_origin</span> (seed / live / mixed),
+          <span class="text-gold">confidence_level</span> (High / Medium / Low),
+          and whether it <span class="text-gold">requires_budget_stretch</span> — so users know exactly what they're trusting.
+        </div>
+      </div>
+
+      <aside class="notes">
+        [Ahmed] — 60 seconds narration then hand to demo device.
+        Walk the five demo-step cards: "We'll show you exactly this flow live."
+        1. Fill the intake form — passport: Pakistan, budget $1 500, continents: Asia + Europe, interests: historic, mountains.
+        2. Hit Submit. LangGraph pipeline runs — show the results page with 4–5 package cards.
+        3. Point to visa chip — "Easy / Medium / Hard. You can see Georgia is Medium confidence for a Pakistani passport."
+        4. Click "Refine" — answer the tradeoff question — cards re-rank in place.
+        5. Fire a trip disruption alert — show the "Alert created" toast and the email mock.
+        TIMING: Aim for demo under 90 seconds. If live fails, show the score bar screenshot.
+      </aside>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         SLIDE 6 — IMPACT & WHAT'S NEXT
+    ═══════════════════════════════════════════════════════════════ -->
+    <section>
+      <h2>Impact &amp; What's Next</h2>
+      <span class="gold-rule"></span>
+
+      <div class="impact-grid">
+        <div class="impact-card fragment fade-right" data-fragment-index="1">
+          <h3>Security-First</h3>
+          <ul>
+            <li>CORS strict allow-list (no wildcard in production)</li>
+            <li>Rate limiting on all AI endpoints</li>
+            <li>Prompt-injection sanitization on Tavily content</li>
+            <li>Supabase Row Level Security (RLS) policies</li>
+            <li>No secrets in code — all env-driven</li>
+          </ul>
+        </div>
+        <div class="impact-card fragment fade-left" data-fragment-index="2">
+          <h3>Production-Ready</h3>
+          <ul>
+            <li>Runs with <strong>zero API keys</strong> — in-memory + deterministic fallback</li>
+            <li>Deploying: Vercel + Railway + Supabase</li>
+            <li>45 passing tests — fully offline CI</li>
+            <li>Honest uncertainty — "estimated," "likely," "verify before booking"</li>
+          </ul>
+        </div>
+        <div class="impact-card fragment fade-right" data-fragment-index="3">
+          <h3>Honest by Design</h3>
+          <ul>
+            <li>Every card carries <strong>confidence level</strong> + <strong>source count</strong></li>
+            <li>Null Object pattern — graceful AI fallback to deterministic copy</li>
+            <li>Stale data flagged "Needs re-check" — no fake certainty</li>
+          </ul>
+        </div>
+        <div class="impact-card fragment fade-left" data-fragment-index="4">
+          <h3>What's Next</h3>
+          <ul>
+            <li>Live visa database (authoritative API)</li>
+            <li>Real booking links (affiliate or direct)</li>
+            <li>Mobile-first UI + PWA</li>
+            <li>Multi-language support</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="close-band fragment fade-up" data-fragment-index="5">
+        <div class="thank-you">Thank You</div>
+        <div class="names-final">
+          Muhammad Abdullah &nbsp;·&nbsp; Muhammad Hassaan-ul-Mustafa &nbsp;·&nbsp; Muhammad Ahmed Abbass
+        </div>
+        <div style="margin-top:0.6em; font-size:0.62em; color:var(--text-dim);">Questions welcome &nbsp;·&nbsp; AI Hackathon 2026</div>
+      </div>
+
+      <aside class="notes">
+        [Abdullah] — 60 seconds.
+        Security card: "We didn't bolt security on at the end. Prompt injection defense, rate limiting, CORS allow-list — these were in the requirements from day one."
+        Production card: "The app runs with zero API keys. That means you can clone it, run pytest, and see 45 tests pass — no Claude key, no Supabase, no Tavily. That's how you build something reliable."
+        Honest by design: "We never say 'guaranteed.' We say 'estimated' and 'verify before booking.' A travel recommendation that hides its uncertainty is dangerous."
+        What's next: brief — 15 seconds max.
+        Close: Smile, say "We're happy to take questions" and stay on the thank-you slide.
+      </aside>
+    </section>
+
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+<script>
+  Reveal.initialize({
+    hash: true,
+    slideNumber: 'c/t',
+    progress: true,
+    controls: true,
+    controlsTutorial: false,
+    transition: 'fade',
+    transitionSpeed: 'default',
+    backgroundTransition: 'fade',
+    center: false,
+    margin: 0.06,
+    width: 1200,
+    height: 680,
+    minScale: 0.2,
+    maxScale: 2.0,
+    plugins: []
+  });
+</script>
+
+</body>
+</html>
