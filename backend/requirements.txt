@@ -8,3 +8,6 @@ email-validator==2.2.0
 supabase==2.16.0
 langgraph==0.5.4
 langchain-core==0.3.69
+slowapi==0.1.9
+pytest==8.4.1
+pytest-asyncio==0.24.0

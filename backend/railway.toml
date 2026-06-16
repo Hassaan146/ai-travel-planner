@@ -1,0 +1,14 @@
+# Railway deployment config for the FastAPI backend.
+# In the Railway dashboard, set this service's Root Directory to `backend` so this
+# file and requirements.txt are detected. Add the environment variables listed in
+# `env/backend.env.example` (all optional — the app boots with none of them).
+
+[build]
+builder = "nixpacks"
+
+[deploy]
+startCommand = "uvicorn app.main:app --host 0.0.0.0 --port $PORT"
+healthcheckPath = "/api/health"
+healthcheckTimeout = 100
+restartPolicyType = "on_failure"
+restartPolicyMaxRetries = 5

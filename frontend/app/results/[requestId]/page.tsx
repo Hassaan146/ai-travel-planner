@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { ArrowUpRight, BadgeCheck, Plane, ShieldCheck, Star } from "lucide-react";
 
 import { ScoreBar } from "@/components/ScoreBar";
+import { RefinePanel } from "@/components/RefinePanel";
 import { getRecommendations } from "@/lib/api";
 
 type ResultsPageProps = {
@@ -91,6 +92,24 @@ export default async function ResultsPage({ params }: ResultsPageProps) {
                       <p className="mt-1 text-sm text-gray-500">
                         {pkg.country} / {pkg.continent} / {pkg.confidence_level} confidence
                       </p>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold capitalize text-gray-600">
+                          Visa: {pkg.visa_feasibility}
+                        </span>
+                        <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold capitalize text-gray-600">
+                          {pkg.data_origin} data
+                        </span>
+                        {pkg.requires_budget_stretch ? (
+                          <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">
+                            +{pkg.budget_overage_pct}% over budget
+                          </span>
+                        ) : null}
+                        {pkg.ai_generated ? (
+                          <span className="rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold text-indigo-700">
+                            AI synthesis
+                          </span>
+                        ) : null}
+                      </div>
                     </div>
                     <div className="rounded-2xl bg-gray-50 p-4 md:text-right">
                       <p className="text-sm text-gray-500">Estimated total</p>
@@ -140,19 +159,9 @@ export default async function ResultsPage({ params }: ResultsPageProps) {
           ))}
         </div>
 
-        <section className="mt-8 rounded-3xl border border-gray-200 bg-white p-6 shadow-[0_24px_70px_rgba(32,42,54,0.08)]">
-          <h2 className="text-2xl font-semibold text-[#202A36]">Compromise questions</h2>
-          <div className="mt-5 grid gap-4 md:grid-cols-3">
-            {data.tradeoff_questions.map((item: any) => (
-              <div key={item.id} className="rounded-2xl border border-gray-200 bg-gray-50 p-4">
-                <p className="font-semibold text-[#202A36]">{item.question}</p>
-                <p className="mt-2 text-sm leading-6 text-gray-600">
-                  Improves {item.improves}. Cost: {item.cost}.
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
+        {data.packages.length ? (
+          <RefinePanel recommendationId={data.packages[0].id} questions={data.tradeoff_questions} />
+        ) : null}
       </section>
     </main>
   );

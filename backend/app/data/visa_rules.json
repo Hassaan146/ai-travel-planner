@@ -1,0 +1,28 @@
+{
+  "_meta": {
+    "description": "Seeded passport -> destination visa feasibility for the MVP (blueprint §5 Step 2, §9 Node 3). Manually seeded for common pairs; enriched live by Tavily. Always show 'likely' / 'verify before booking' wording.",
+    "feasibility_scores": {"easy": 88, "medium": 70, "hard": 50, "uncertain": 60}
+  },
+  "rules": {
+    "pakistan": {
+      "Georgia": {"feasibility": "medium", "note": "E-visa or visa-on-arrival commonly available; approval not guaranteed. Verify current rules."},
+      "Turkey": {"feasibility": "medium", "note": "E-visa typically required; processing usually fast but can be refused."},
+      "Azerbaijan": {"feasibility": "medium", "note": "ASAN e-visa generally available online; confirm eligibility."},
+      "Malaysia": {"feasibility": "medium", "note": "eNTRI / eVisa available for tourism; check latest quota and conditions."},
+      "Uzbekistan": {"feasibility": "easy", "note": "E-visa widely available with straightforward processing."},
+      "Morocco": {"feasibility": "hard", "note": "Visa typically required via embassy; longer lead time and higher friction."}
+    },
+    "india": {
+      "Georgia": {"feasibility": "medium", "note": "E-visa generally available; verify current eligibility."},
+      "Turkey": {"feasibility": "medium", "note": "E-visa available for eligible travellers; confirm conditions."},
+      "Malaysia": {"feasibility": "easy", "note": "eNTRI / eVisa commonly available for Indian passports."},
+      "Uzbekistan": {"feasibility": "easy", "note": "E-visa available with simple processing."},
+      "Morocco": {"feasibility": "medium", "note": "Check current e-visa pilot eligibility, otherwise embassy visa."}
+    },
+    "united arab emirates": {
+      "Georgia": {"feasibility": "easy", "note": "Visa-free or visa-on-arrival commonly available."},
+      "Turkey": {"feasibility": "easy", "note": "Visa-free entry commonly available for short stays."},
+      "Malaysia": {"feasibility": "easy", "note": "Visa-free entry commonly available for short stays."}
+    }
+  }
+}

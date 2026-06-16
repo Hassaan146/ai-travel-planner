@@ -65,3 +65,44 @@ export async function sendConfirmationEmail(recipientEmail: string, recommendati
   if (!response.ok) throw new Error("Could not send email");
   return response.json();
 }
+
+export type TradeoffAnswer = { question_id: string; accepted: boolean };
+
+export async function refineRecommendations(
+  recommendationId: string,
+  answers: TradeoffAnswer[],
+  priorityAdjustments: Record<string, number> = {}
+) {
+  const response = await fetch(`${API_BASE_URL}/api/recommendations/${recommendationId}/refine`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ answers, priority_adjustments: priorityAdjustments })
+  });
+  if (!response.ok) throw new Error("Could not refine recommendations");
+  return response.json();
+}
+
+export type TripAlertType =
+  | "flight_disruption"
+  | "hotel_disruption"
+  | "stale_data"
+  | "itinerary_warning";
+
+export async function checkTripAlerts(
+  recommendationId: string,
+  alertType: TripAlertType = "flight_disruption",
+  options: { severity?: "low" | "medium" | "high"; notifyEmail?: string } = {}
+) {
+  const response = await fetch(`${API_BASE_URL}/api/trip-alerts/check`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      recommendation_id: recommendationId,
+      alert_type: alertType,
+      severity: options.severity ?? "medium",
+      notify_email: options.notifyEmail
+    })
+  });
+  if (!response.ok) throw new Error("Could not run trip alert check");
+  return response.json();
+}

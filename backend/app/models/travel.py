@@ -72,6 +72,10 @@ class SourceReference(BaseModel):
     summary: str
 
 
+VisaFeasibility = Literal["easy", "medium", "hard", "uncertain"]
+DataOrigin = Literal["seed", "live", "mixed"]
+
+
 class RecommendationPackage(BaseModel):
     id: UUID = Field(default_factory=uuid4)
     request_id: UUID
@@ -95,6 +99,16 @@ class RecommendationPackage(BaseModel):
     confidence_level: Literal["high", "medium", "low"]
     sources: list[SourceReference]
 
+    # --- Additive fields (default-valued so the existing frontend keeps working) ---
+    visa_feasibility: VisaFeasibility = "uncertain"
+    visa_notes: str = ""
+    data_origin: DataOrigin = "seed"
+    source_count: int = 0
+    freshness: str = "Seeded baseline data; verify live prices before booking."
+    requires_budget_stretch: bool = False
+    budget_overage_pct: int = 0
+    ai_generated: bool = False
+
 
 class TradeoffQuestion(BaseModel):
     id: str
@@ -108,3 +122,18 @@ class RecommendationResponse(BaseModel):
     packages: list[RecommendationPackage]
     tradeoff_questions: list[TradeoffQuestion]
     warnings: list[str] = Field(default_factory=list)
+    data_origin: DataOrigin = "seed"
+    generated_at: str | None = None
+
+
+class TradeoffAnswer(BaseModel):
+    question_id: str
+    accepted: bool
+
+
+class RefineRequest(BaseModel):
+    """Payload for POST /api/recommendations/{recommendation_id}/refine."""
+
+    answers: list[TradeoffAnswer] = Field(default_factory=list)
+    # Optional priority nudges, e.g. {"security": +0.1, "budget_fit": -0.05}.
+    priority_adjustments: dict[str, float] = Field(default_factory=dict)
