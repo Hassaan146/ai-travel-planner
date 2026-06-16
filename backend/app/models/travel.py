@@ -12,6 +12,30 @@ class BudgetFlexibility(str, Enum):
     flexible = "flexible"
 
 
+class DestinationCandidate(BaseModel):
+    """Schema-validated shape of a row from destinations.json (blueprint §11)."""
+
+    id: str
+    country: str
+    city_or_region: str
+    continent: str
+    tags: list[str]
+    budget_tier: str
+    estimated_budget_min: int
+    estimated_budget_max: int
+    baseline_safety_score: int
+    baseline_hospitality_score: int
+    baseline_hotel_score: int
+    baseline_scenery_score: int
+    baseline_visa_ease_score: int
+    baseline_flight_score: int
+    baseline_review_score: int
+    baseline_weather_score: int
+    baseline_discrimination_score: int
+    best_months: list[str]
+    notes: str
+
+
 class TravelRequestCreate(BaseModel):
     email: EmailStr | None = None
     passport_country: str = Field(min_length=2, max_length=80)

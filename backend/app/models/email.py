@@ -30,6 +30,10 @@ class EmailRequest(BaseModel):
     message: str | None = Field(default=None, max_length=4000)
 
 
+# Blueprint §11 public alias — both names resolve to the same model.
+EmailNotificationRequest = EmailRequest
+
+
 class EmailResponse(BaseModel):
     status: str
     provider_message_id: str | None = None

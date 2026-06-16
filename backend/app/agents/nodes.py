@@ -20,6 +20,7 @@ from app.agents.state import GraphState
 from app.core.config import settings
 from app.core.logging import get_logger
 from app.models.travel import (
+    DestinationCandidate,
     RecommendationPackage,
     ScoreBreakdown,
     SourceReference,
@@ -142,6 +143,17 @@ class DestinationFilterNode(GraphNode):
                 "No destination matched all constraints (continent/budget/interests). "
                 "Falling back to full catalogue."
             )
+
+        # Schema-validate each candidate to prove shape correctness (blueprint §11).
+        # Pass .model_dump() downstream so scoring/visa/pricing keep working unchanged.
+        validated: list[dict[str, Any]] = []
+        for dest in filtered:
+            try:
+                validated.append(DestinationCandidate.model_validate(dest).model_dump())
+            except Exception as exc:  # noqa: BLE001
+                warnings.append(f"Destination '{dest.get('id', '?')}' failed schema validation: {exc}")
+                validated.append(dest)  # graceful fallback — keep raw dict
+        filtered = validated
 
         result: dict[str, Any] = {"candidates": filtered}
         if warnings:

@@ -172,5 +172,6 @@ Added the two missing capabilities the backend now exposes:
   23 tests), Supabase SQL+RLS+seed (Sonnet), env folder + docs (Haiku).
 - 2026-06-17 — Main agent integrated all slices, fixed 4 integration issues, ran 44 tests +
   live smoke test. **Backend complete.**
-</content>
-</invoke>
+- 2026-06-17 — Completeness audit (Sonnet) → all-minor gaps; remediation agent added
+  `DestinationCandidate` model, `EmailNotificationRequest` alias, tightened CORS headers,
+  fixed deprecated datetime in a test.

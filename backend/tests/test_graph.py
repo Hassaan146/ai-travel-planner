@@ -10,7 +10,7 @@ from uuid import uuid4
 
 import pytest
 
-from app.models.travel import BudgetFlexibility, TravelRequestRead
+from app.models.travel import BudgetFlexibility, DestinationCandidate, TravelRequestRead
 from app.repositories.memory_repository import InMemoryRepository
 from app.agents.recommendation_graph import run_recommendation_graph
 
@@ -225,3 +225,30 @@ def test_impossible_continent_falls_back(repo):
     assert len(response.packages) >= 1
     fallback_warnings = [w for w in response.warnings if "fallback" in w.lower() or "catalogue" in w.lower()]
     assert fallback_warnings, f"Expected a fallback warning; got: {response.warnings}"
+
+
+# ---------------------------------------------------------------------------
+# DestinationCandidate model (blueprint §11)
+# ---------------------------------------------------------------------------
+
+
+def test_destination_candidate_validates_first_seed_entry():
+    """DestinationCandidate.model_validate round-trips the first destinations.json entry."""
+    import json
+    import pathlib
+
+    destinations_path = pathlib.Path(__file__).parent.parent / "app" / "data" / "destinations.json"
+    destinations = json.loads(destinations_path.read_text(encoding="utf-8"))
+    assert destinations, "destinations.json must not be empty"
+
+    first = destinations[0]
+    candidate = DestinationCandidate.model_validate(first)
+    dumped = candidate.model_dump()
+
+    # Round-trip: all fields in the model must survive serialisation.
+    assert dumped["id"] == first["id"]
+    assert dumped["country"] == first["country"]
+    assert isinstance(dumped["tags"], list)
+    assert isinstance(dumped["best_months"], list)
+    assert isinstance(dumped["estimated_budget_min"], int)
+    assert isinstance(dumped["baseline_safety_score"], int)

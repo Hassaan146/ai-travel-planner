@@ -24,7 +24,7 @@ from __future__ import annotations
 import inspect
 import uuid
 from collections import defaultdict
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
 
@@ -507,7 +507,7 @@ class TestEmailNotification:
             status="sent",
             provider_message_id="msg_abc123",
             error_message=None,
-            sent_at=datetime.utcnow(),
+            sent_at=datetime.now(UTC),
         )
         returned = repo.record_email_notification(record)
         assert returned is record
