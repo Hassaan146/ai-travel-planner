@@ -150,35 +150,46 @@ export default function RequirementsPage() {
           </Panel>
 
           <Panel title="Categories, suggestions, and AI priority" icon={<Sparkles />}>
-            <Field label="Preferred continents">
-              <ToggleGrid options={continents} selected={selectedContinents} onChange={setSelectedContinents} />
+            <Field label="Preferred continents" asDiv>
+              <ToggleGrid
+                options={continents}
+                selected={selectedContinents}
+                onChange={setSelectedContinents}
+                ariaLabel="Select preferred continents"
+              />
             </Field>
-            <Field label="Requirement checkboxes">
-              <ToggleGrid options={categories} selected={selectedCategories} onChange={setSelectedCategories} />
+            <Field label="Requirement checkboxes" asDiv>
+              <ToggleGrid
+                options={categories}
+                selected={selectedCategories}
+                onChange={setSelectedCategories}
+                ariaLabel="Select travel interest categories"
+              />
             </Field>
-            <Field label="Smart suggestions">
-              <div className="flex flex-wrap gap-2">
+            <Field label="Smart suggestions" asDiv>
+              <div className="flex flex-wrap gap-2" role="list" aria-label="Suggested travel preferences">
                 {suggestionGroups.map((suggestion) => (
-                  <span key={suggestion} className="rounded-full border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-600">
+                  <span key={suggestion} role="listitem" className="rounded-full border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-600">
                     {suggestion}
                   </span>
                 ))}
               </div>
             </Field>
-            <Field label="Write all custom requirements">
+            <label className="grid gap-2">
+              <span className="text-sm font-semibold text-gray-700">Write all custom requirements</span>
               <textarea
                 name="special_requirements"
                 rows={4}
                 placeholder="Example: I want cold weather, religious places, family-safe hotels, good hospitality, halal food, and low-risk areas."
                 className="input-premium resize-none"
               />
-            </Field>
+            </label>
           </Panel>
 
           <div className="lg:col-span-2 rounded-3xl bg-[#202A36] p-6 text-white md:p-8">
             <div className="grid gap-8 lg:grid-cols-[0.75fr_1.25fr]">
               <div>
-                <SlidersHorizontal className="mb-5" />
+                <SlidersHorizontal className="mb-5" aria-hidden="true" />
                 <h2 className="text-3xl font-semibold">Rank the compromise.</h2>
                 <p className="mt-3 text-sm leading-6 text-white/65">
                   These sliders decide whether the AI favors safety, budget, visa ease, hotel comfort, flight availability, or hospitality.
@@ -195,15 +206,20 @@ export default function RequirementsPage() {
             </div>
           </div>
 
-          {error ? <p className="lg:col-span-2 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p> : null}
+          {error ? <p role="alert" aria-live="assertive" className="lg:col-span-2 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p> : null}
 
           <div className="lg:col-span-2 flex flex-col justify-between gap-4 rounded-3xl border border-gray-200 bg-white p-5 shadow-[0_24px_70px_rgba(32,42,54,0.10)] md:flex-row md:items-center">
             <div>
               <p className="font-semibold text-[#202A36]">Generate premium response cards</p>
               <p className="text-sm text-gray-500">Expected MVP time: seconds locally. Live web validation can take longer when API keys are enabled.</p>
             </div>
-            <button type="submit" disabled={loading} className="inline-flex items-center justify-center gap-2 rounded-full bg-[#202A36] px-5 py-3 font-semibold text-white transition-colors hover:bg-[#1a2229] disabled:opacity-60">
-              {loading ? <Loader2 className="animate-spin" size={18} /> : <ArrowRight size={18} />}
+            <button
+              type="submit"
+              disabled={loading}
+              aria-busy={loading}
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#202A36] px-5 py-3 font-semibold text-white transition-colors hover:bg-[#1a2229] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#202A36] focus-visible:ring-offset-2 disabled:opacity-60 active:scale-95"
+            >
+              {loading ? <Loader2 className="animate-spin" size={18} aria-hidden="true" /> : <ArrowRight size={18} aria-hidden="true" />}
               {loading ? "Generating response" : "Generate response"}
             </button>
           </div>
@@ -233,7 +249,23 @@ function Panel({ title, icon, children }: { title: string; icon: ReactNode; chil
   );
 }
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
+function Field({
+  label,
+  children,
+  asDiv,
+}: {
+  label: string;
+  children: ReactNode;
+  asDiv?: boolean;
+}) {
+  if (asDiv) {
+    return (
+      <div className="grid gap-2">
+        <p className="text-sm font-semibold text-gray-700">{label}</p>
+        {children}
+      </div>
+    );
+  }
   return (
     <label className="grid gap-2">
       <span className="text-sm font-semibold text-gray-700">{label}</span>
@@ -242,9 +274,19 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function ToggleGrid({ options, selected, onChange }: { options: string[]; selected: string[]; onChange: (next: string[]) => void }) {
+function ToggleGrid({
+  options,
+  selected,
+  onChange,
+  ariaLabel,
+}: {
+  options: string[];
+  selected: string[];
+  onChange: (next: string[]) => void;
+  ariaLabel?: string;
+}) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-2" role="group" aria-label={ariaLabel}>
       {options.map((option) => {
         const active = selected.includes(option);
         return (
@@ -252,11 +294,14 @@ function ToggleGrid({ options, selected, onChange }: { options: string[]; select
             type="button"
             key={option}
             onClick={() => onChange(active ? selected.filter((item) => item !== option) : [...selected, option])}
-            className={`rounded-full border px-3 py-2 text-sm capitalize transition-colors ${
-              active ? "border-[#202A36] bg-[#202A36] text-white" : "border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100"
+            aria-pressed={active}
+            className={`rounded-full border px-3 py-2 text-sm capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#202A36] focus-visible:ring-offset-1 ${
+              active
+                ? "border-[#202A36] bg-[#202A36] text-white"
+                : "border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100"
             }`}
           >
-            {active ? <Check className="mr-1 inline" size={14} /> : null}
+            {active ? <Check className="mr-1 inline" size={14} aria-hidden="true" /> : null}
             {option.replaceAll("_", " ")}
           </button>
         );

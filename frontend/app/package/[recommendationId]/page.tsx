@@ -55,8 +55,54 @@ export default function PackagePage({ params }: PackagePageProps) {
 
   if (!pkg) {
     return (
-      <main className="grid min-h-screen place-items-center bg-gray-50 text-[#202A36]">
-        <div className="rounded-3xl bg-white p-8 shadow-[0_24px_70px_rgba(32,42,54,0.12)]">Loading package...</div>
+      <main className="min-h-screen bg-gray-50 text-gray-900" aria-label="Loading package details">
+        {/* Hero skeleton */}
+        <section className="relative min-h-[58vh] animate-pulse bg-gray-300 px-6 py-8 md:px-10 lg:px-16">
+          <div className="absolute inset-0 bg-gradient-to-t from-[#202A36]/80 to-[#202A36]/30" />
+          <div className="relative mx-auto flex max-w-7xl items-center justify-between">
+            <div className="h-9 w-32 rounded-full bg-white/20" />
+            <div className="h-7 w-24 rounded-full bg-white/20" />
+          </div>
+          <div className="relative mx-auto mt-24 max-w-7xl space-y-4">
+            <div className="h-3 w-24 rounded-full bg-white/20" />
+            <div className="h-14 w-2/3 rounded-2xl bg-white/20" />
+            <div className="h-14 w-1/2 rounded-2xl bg-white/15" />
+            <div className="h-5 w-48 rounded-full bg-white/15" />
+          </div>
+        </section>
+
+        {/* Content skeleton */}
+        <section className="mx-auto -mt-14 grid max-w-7xl gap-6 px-6 pb-16 md:px-8 lg:grid-cols-[1.1fr_0.9fr]">
+          <div className="space-y-6">
+            {[160, 220, 180].map((h, i) => (
+              <div key={i} className="rounded-3xl border border-gray-200 bg-white p-6 shadow-[0_24px_70px_rgba(32,42,54,0.08)]">
+                <div className="mb-5 flex items-center gap-3">
+                  <div className="h-10 w-10 animate-pulse rounded-full bg-gray-200" />
+                  <div className="h-5 w-40 animate-pulse rounded-full bg-gray-200" />
+                </div>
+                <div className="space-y-3">
+                  <div className="h-4 w-full animate-pulse rounded-full bg-gray-100" />
+                  <div className="h-4 w-5/6 animate-pulse rounded-full bg-gray-100" />
+                  <div className="h-4 w-4/6 animate-pulse rounded-full bg-gray-100" />
+                </div>
+              </div>
+            ))}
+          </div>
+          <aside className="space-y-6">
+            {[120, 200, 240].map((h, i) => (
+              <div key={i} className="rounded-3xl border border-gray-200 bg-white p-6 shadow-[0_24px_70px_rgba(32,42,54,0.08)]">
+                <div className="mb-5 flex items-center gap-3">
+                  <div className="h-10 w-10 animate-pulse rounded-full bg-gray-200" />
+                  <div className="h-5 w-32 animate-pulse rounded-full bg-gray-200" />
+                </div>
+                <div className="space-y-3">
+                  <div className="h-12 w-24 animate-pulse rounded-xl bg-gray-200" />
+                  <div className="h-3 w-40 animate-pulse rounded-full bg-gray-100" />
+                </div>
+              </div>
+            ))}
+          </aside>
+        </section>
       </main>
     );
   }
@@ -73,11 +119,15 @@ export default function PackagePage({ params }: PackagePageProps) {
       >
         <div className="absolute inset-0 bg-gradient-to-t from-[#202A36] via-[#202A36]/65 to-[#202A36]/20" />
         <div className="relative mx-auto flex max-w-7xl items-center justify-between">
-          <Link href={requestId ? `/results/${requestId}` : "/"} className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-semibold backdrop-blur transition-colors hover:bg-white/20">
-            <ArrowLeft size={16} />
+          <Link
+            href={requestId ? `/results/${requestId}` : "/"}
+            className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-semibold backdrop-blur transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#202A36]"
+            aria-label="Back to recommendation cards"
+          >
+            <ArrowLeft size={16} aria-hidden="true" />
             Back to cards
           </Link>
-          <p className="text-2xl font-semibold">SkyElite</p>
+          <Link href="/" aria-label="SkyElite home" className="text-2xl font-semibold hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">SkyElite</Link>
         </div>
         <div className="relative mx-auto mt-24 max-w-7xl">
           <p className="text-sm font-semibold uppercase text-white/60">{pkg.package_type}</p>
@@ -158,18 +208,25 @@ export default function PackagePage({ params }: PackagePageProps) {
 
           <Panel title="Email this package" icon={<Mail />}>
             <div className="flex gap-2">
+              <label htmlFor="pkg-email" className="sr-only">Your email address</label>
               <input
+                id="pkg-email"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 type="email"
                 placeholder="you@example.com"
                 className="input-premium min-w-0 flex-1"
+                autoComplete="email"
               />
-              <button onClick={sendEmail} className="rounded-full bg-[#202A36] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#1a2229]">
+              <button
+                onClick={sendEmail}
+                aria-label="Send package details to email"
+                className="rounded-full bg-[#202A36] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#1a2229] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#202A36] focus-visible:ring-offset-2 active:scale-95"
+              >
                 Send
               </button>
             </div>
-            {status ? <p className="mt-3 text-sm text-gray-600">{status}</p> : null}
+            {status ? <p className="mt-3 text-sm text-gray-600" role="status" aria-live="polite">{status}</p> : null}
           </Panel>
 
           <Panel title="Trip disruption check" icon={<BellRing />}>
