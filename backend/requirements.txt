@@ -1,0 +1,10 @@
+fastapi==0.116.1
+uvicorn[standard]==0.35.0
+pydantic==2.11.7
+pydantic-settings==2.10.1
+httpx==0.28.1
+python-dotenv==1.1.1
+email-validator==2.2.0
+supabase==2.16.0
+langgraph==0.5.4
+langchain-core==0.3.69
