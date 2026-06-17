@@ -10,19 +10,49 @@
       "Azerbaijan": {"feasibility": "medium", "note": "ASAN e-visa generally available online; confirm eligibility."},
       "Malaysia": {"feasibility": "medium", "note": "eNTRI / eVisa available for tourism; check latest quota and conditions."},
       "Uzbekistan": {"feasibility": "easy", "note": "E-visa widely available with straightforward processing."},
-      "Morocco": {"feasibility": "hard", "note": "Visa typically required via embassy; longer lead time and higher friction."}
+      "Morocco": {"feasibility": "hard", "note": "Visa typically required via embassy; longer lead time and higher friction."},
+      "Portugal": {"feasibility": "hard", "note": "Schengen visa required; must apply at embassy/consulate with full documentation and sufficient lead time."},
+      "Bosnia and Herzegovina": {"feasibility": "medium", "note": "Visa required; however Bosnia has a relatively accessible tourist visa process. Verify current requirements."},
+      "Thailand": {"feasibility": "easy", "note": "Visa-on-arrival or e-visa available for Pakistani passports; 15-30 days typically granted."},
+      "Japan": {"feasibility": "hard", "note": "Visa required at Japanese embassy; interview and financial proof typically needed. Allow 4-6 weeks."},
+      "Indonesia": {"feasibility": "easy", "note": "Visa-on-arrival (30 days) available at major airports; extendable once."},
+      "Egypt": {"feasibility": "easy", "note": "E-visa available via evisa.gov.eg; usually processed within a few days."},
+      "New Zealand": {"feasibility": "hard", "note": "Visitor visa required; embassy application with financial proof and return ticket. Allow 4-8 weeks."},
+      "Peru": {"feasibility": "medium", "note": "Visa required for Pakistani nationals; apply at Peruvian embassy with supporting documents."},
+      "Mexico": {"feasibility": "medium", "note": "Visa required for Pakistani passport holders; apply at Mexican consulate. Holders of valid US/Canada/Schengen visas may be exempt — verify."}
     },
     "india": {
       "Georgia": {"feasibility": "medium", "note": "E-visa generally available; verify current eligibility."},
       "Turkey": {"feasibility": "medium", "note": "E-visa available for eligible travellers; confirm conditions."},
       "Malaysia": {"feasibility": "easy", "note": "eNTRI / eVisa commonly available for Indian passports."},
       "Uzbekistan": {"feasibility": "easy", "note": "E-visa available with simple processing."},
-      "Morocco": {"feasibility": "medium", "note": "Check current e-visa pilot eligibility, otherwise embassy visa."}
+      "Morocco": {"feasibility": "medium", "note": "Check current e-visa pilot eligibility, otherwise embassy visa."},
+      "Portugal": {"feasibility": "hard", "note": "Schengen visa required; embassy application with financial documentation."},
+      "Bosnia and Herzegovina": {"feasibility": "medium", "note": "Visa required; tourist visa applications generally processed without excessive friction."},
+      "Thailand": {"feasibility": "easy", "note": "Visa-on-arrival available for Indian nationals (30 days); e-visa also available online."},
+      "Japan": {"feasibility": "medium", "note": "Visa required; Japan has been streamlining Indian tourist visa processing — allow 2-4 weeks."},
+      "Indonesia": {"feasibility": "easy", "note": "Visa-on-arrival available at major airports for Indian passports."},
+      "Egypt": {"feasibility": "easy", "note": "E-visa available online; straightforward process for Indian passport holders."},
+      "New Zealand": {"feasibility": "medium", "note": "Visitor visa required; online applications generally processed in 2-4 weeks for Indian applicants."},
+      "Peru": {"feasibility": "easy", "note": "Visa-free entry for Indian nationals for up to 183 days for tourism."},
+      "Mexico": {"feasibility": "easy", "note": "Visa-free entry for Indian passport holders for short tourism stays; verify current period."}
     },
     "united arab emirates": {
       "Georgia": {"feasibility": "easy", "note": "Visa-free or visa-on-arrival commonly available."},
       "Turkey": {"feasibility": "easy", "note": "Visa-free entry commonly available for short stays."},
-      "Malaysia": {"feasibility": "easy", "note": "Visa-free entry commonly available for short stays."}
+      "Malaysia": {"feasibility": "easy", "note": "Visa-free entry commonly available for short stays."},
+      "Portugal": {"feasibility": "easy", "note": "Visa-free entry for UAE nationals for Schengen area up to 90 days."},
+      "Bosnia and Herzegovina": {"feasibility": "easy", "note": "Visa-free for UAE passport holders for short stays."},
+      "Thailand": {"feasibility": "easy", "note": "Visa-free for UAE nationals for up to 30 days."},
+      "Japan": {"feasibility": "easy", "note": "Visa-free for UAE passport holders for short tourism stays."},
+      "Indonesia": {"feasibility": "easy", "note": "Visa-free access for UAE nationals."},
+      "Egypt": {"feasibility": "easy", "note": "Visa-on-arrival or visa-free available for UAE nationals."},
+      "New Zealand": {"feasibility": "easy", "note": "Visa-free for UAE passport holders for up to 3 months."},
+      "Peru": {"feasibility": "easy", "note": "Visa-free for UAE nationals for short tourism stays."},
+      "Mexico": {"feasibility": "easy", "note": "Visa-free for UAE nationals for tourism."},
+      "Azerbaijan": {"feasibility": "easy", "note": "Visa-free for UAE passport holders."},
+      "Uzbekistan": {"feasibility": "easy", "note": "Visa-free for UAE nationals for up to 30 days."},
+      "Morocco": {"feasibility": "easy", "note": "Visa-free entry for UAE passport holders."}
     }
   }
 }
