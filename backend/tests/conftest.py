@@ -7,6 +7,23 @@ backend is exercised end to end deterministically.
 
 from __future__ import annotations
 
+import os
+
+# Hermetic tests: neutralize any developer .env keys (Groq/Tavily/Resend/Supabase) BEFORE
+# the app/config is imported, so the keyless-fallback behavior is deterministic on every
+# machine. Env vars take precedence over the .env file in pydantic-settings, and an empty
+# string reads as falsy. (Runtime is unaffected — this only applies to the test process.)
+for _key in (
+    "GROQ_API_KEY",
+    "ANTHROPIC_API_KEY",
+    "AI_MODEL_PROVIDER_KEY",
+    "TAVILY_API_KEY",
+    "RESEND_API_KEY",
+    "SUPABASE_URL",
+    "SUPABASE_SERVICE_ROLE_KEY",
+):
+    os.environ[_key] = ""
+
 from uuid import uuid4
 
 import pytest
