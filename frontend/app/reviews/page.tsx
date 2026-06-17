@@ -1,4 +1,4 @@
-import { CircleDollarSign, Plane, Quote, ShieldCheck, Star } from "lucide-react";
+import { Star, Quote, ShieldCheck, Plane, CircleDollarSign } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { PremiumNav } from "@/components/PremiumNav";
@@ -33,90 +33,47 @@ const reviews = [
 
 export default function ReviewsPage() {
   return (
-    <main className="min-h-screen text-white">
-      <PremiumNav />
-
-      {/* ───────── Hero ───────── */}
-      <section className="mx-auto max-w-7xl px-6 pb-10 pt-16 md:px-8 md:pt-24">
-        <div className="max-w-3xl">
-          <span className="pill reveal" style={{ animationDelay: "60ms" }}>
-            Reviews
-          </span>
-          <h1
-            className="reveal mt-6 font-display text-5xl font-700 leading-[0.98] tracking-tight md:text-7xl"
-            style={{ animationDelay: "120ms" }}
-          >
-            Trust signals
-            <br />
-            <span className="shimmer-text">without the noise.</span>
+    <main className="min-h-screen bg-gray-50 text-gray-900">
+      <section className="bg-[#202A36] text-white">
+        <PremiumNav dark />
+        <div className="mx-auto max-w-7xl px-8 pb-20 pt-10">
+          <p className="text-sm font-semibold uppercase text-white/55">Reviews</p>
+          <h1 className="mt-4 max-w-4xl text-5xl font-semibold leading-none md:text-7xl">
+            Trust signals without the noise.
           </h1>
-          <p
-            className="reveal mt-6 max-w-2xl text-lg leading-8 text-muted"
-            style={{ animationDelay: "200ms" }}
-          >
-            Reviews are presented out of five, focused on what matters: clarity, safety
-            confidence, budget readability, and premium decision experience.
+          <p className="mt-6 max-w-2xl text-lg leading-8 text-white/65">
+            Reviews are presented out of five, focused on what matters: clarity, safety confidence, budget readability, and premium decision experience.
           </p>
         </div>
       </section>
 
-      {/* ───────── Metrics ───────── */}
-      <section className="mx-auto max-w-7xl px-6 py-10 md:px-8">
+      <section className="mx-auto max-w-7xl px-8 py-16">
         <div className="grid gap-5 md:grid-cols-3">
-          <Metric
-            icon={<ShieldCheck />}
-            label="Safety clarity"
-            value="4.9/5"
-            delay={260}
-          />
-          <Metric
-            icon={<CircleDollarSign />}
-            label="Budget confidence"
-            value="4.8/5"
-            delay={320}
-          />
-          <Metric
-            icon={<Plane />}
-            label="Premium experience"
-            value="5.0/5"
-            delay={380}
-          />
+          <Metric icon={<ShieldCheck />} label="Safety clarity" value="4.9/5" />
+          <Metric icon={<CircleDollarSign />} label="Budget confidence" value="4.8/5" />
+          <Metric icon={<Plane />} label="Premium experience" value="5.0/5" />
         </div>
 
-        {/* ───────── Review cards ───────── */}
         <div className="mt-10 grid gap-5 md:grid-cols-2">
-          {reviews.map((review, index) => (
-            <article
-              key={review.name}
-              className="glass-card glass-hi reveal p-6"
-              style={{ animationDelay: `${440 + index * 80}ms` }}
-            >
+          {reviews.map((review) => (
+            <article key={review.name} className="rounded-3xl border border-gray-200 bg-white p-6 shadow-[0_24px_70px_rgba(32,42,54,0.08)]">
               <div className="mb-5 flex items-center justify-between gap-4">
-                <div className="flex gap-1 text-gold" aria-label={`${review.rating} out of 5 stars`}>
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star
-                      key={i}
-                      size={18}
-                      fill={i < review.rating ? "currentColor" : "none"}
-                      aria-hidden="true"
-                    />
+                <div className="flex gap-1 text-[#202A36]">
+                  {Array.from({ length: 5 }).map((_, index) => (
+                    <Star key={index} size={18} fill={index < review.rating ? "currentColor" : "none"} />
                   ))}
                 </div>
-                <span className="pill">{review.tag}</span>
+                <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-600">{review.tag}</span>
               </div>
-              <Quote className="mb-4 text-white/20" size={20} aria-hidden="true" />
-              <p className="leading-7 text-muted">{review.text}</p>
-              <p className="mt-6 font-display font-600 text-white">{review.name}</p>
+              <Quote className="mb-4 text-gray-300" />
+              <p className="leading-7 text-gray-700">{review.text}</p>
+              <p className="mt-6 font-semibold text-[#202A36]">{review.name}</p>
             </article>
           ))}
         </div>
 
-        {/* ───────── CTA ───────── */}
-        <div
-          className="reveal mt-10 flex justify-end"
-          style={{ animationDelay: "760ms" }}
-        >
-          <TransitionLink href="/dashboard/essentials" className="btn-primary">
+        <div className="mt-10 flex justify-end">
+          <TransitionLink href="/dashboard/essentials" className="rounded-full bg-[#202A36] px-5 py-3 font-semibold text-white transition-colors hover:bg-[#1a2229]">
             Plan my trip
           </TransitionLink>
         </div>
@@ -125,27 +82,12 @@ export default function ReviewsPage() {
   );
 }
 
-function Metric({
-  icon,
-  label,
-  value,
-  delay = 0
-}: {
-  icon: ReactNode;
-  label: string;
-  value: string;
-  delay?: number;
-}) {
+function Metric({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
   return (
-    <div
-      className="glass-card glass-hi reveal p-6"
-      style={{ animationDelay: `${delay}ms` }}
-    >
-      <div className="mb-5 grid h-11 w-11 place-items-center rounded-2xl bg-white/8 text-accent">
-        {icon}
-      </div>
-      <p className="text-sm font-semibold uppercase tracking-wide text-muted">{label}</p>
-      <p className="mt-2 font-display text-4xl font-700 text-white">{value}</p>
+    <div className="rounded-3xl border border-gray-200 bg-white p-6 shadow-[0_24px_70px_rgba(32,42,54,0.08)]">
+      <div className="mb-5 grid h-11 w-11 place-items-center rounded-full bg-gray-100 text-[#202A36]">{icon}</div>
+      <p className="text-sm font-semibold uppercase text-gray-500">{label}</p>
+      <p className="mt-2 text-4xl font-semibold text-[#202A36]">{value}</p>
     </div>
   );
 }

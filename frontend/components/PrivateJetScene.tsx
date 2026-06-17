@@ -10,13 +10,13 @@ function JetModel() {
   useFrame(({ clock }) => {
     if (!group.current) return;
     const t = clock.getElapsedTime();
-    group.current.position.x = ((t * 1.25) % 8) - 4;
-    group.current.position.y = Math.sin(t * 1.4) * 0.18;
-    group.current.rotation.z = Math.sin(t * 1.2) * 0.05;
+    // Stay in place — gentle hover only. (Removed the left-to-right fly-across.)
+    group.current.position.y = -0.5 + Math.sin(t * 1.4) * 0.12;
+    group.current.rotation.z = Math.sin(t * 1.2) * 0.04;
   });
 
   return (
-    <group ref={group} rotation={[0.1, -0.35, 0.02]} scale={0.78}>
+    <group ref={group} position={[0, -0.5, 0]} rotation={[0.1, -0.35, 0.02]} scale={0.78}>
       <mesh>
         <capsuleGeometry args={[0.16, 1.7, 12, 24]} />
         <meshStandardMaterial color="#f8fafc" metalness={0.35} roughness={0.22} />

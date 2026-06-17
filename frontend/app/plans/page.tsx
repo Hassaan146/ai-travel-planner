@@ -59,20 +59,20 @@ function CheckoutModal({
       role="dialog"
       aria-modal="true"
       aria-label="Checkout"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-md px-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#202A36]/70 backdrop-blur-sm px-4"
     >
-      <div className="glass-strong w-full max-w-sm rounded-3xl p-8 text-center ring-1 ring-white/15 shadow-[0_32px_80px_rgba(0,0,0,0.5)]">
+      <div className="w-full max-w-sm rounded-3xl border border-gray-200 bg-white p-8 shadow-2xl text-center">
         {step === "processing" && (
           <>
-            <div className="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-full bg-white/10 ring-1 ring-white/20">
-              <CreditCard size={26} className="text-accent" aria-hidden="true" />
+            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-[#202A36]">
+              <CreditCard size={24} className="text-white" />
             </div>
-            <h2 className="font-display text-xl font-700">Processing payment…</h2>
-            <p className="mt-2 text-sm text-muted">Please wait while we activate your Pro plan.</p>
+            <h2 className="text-xl font-semibold text-[#202A36]">Processing payment…</h2>
+            <p className="mt-2 text-sm text-gray-500">Please wait while we activate your Pro plan.</p>
             <div className="mt-6 flex justify-center">
-              <Loader2 size={28} className="animate-spin text-accent" aria-hidden="true" />
+              <Loader2 size={28} className="animate-spin text-[#202A36]" />
             </div>
-            <p className="mt-6 text-xs text-faint">
+            <p className="mt-6 text-xs text-gray-400">
               Test mode — no real charge. Stripe-ready.
             </p>
           </>
@@ -80,24 +80,24 @@ function CheckoutModal({
 
         {step === "success" && (
           <>
-            <div className="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-full bg-accent/15 ring-1 ring-accent/30">
-              <CheckCircle2 size={28} className="text-accent" aria-hidden="true" />
+            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100">
+              <CheckCircle2 size={28} className="text-emerald-600" />
             </div>
-            <h2 className="font-display text-xl font-700">Payment successful</h2>
-            <p className="mt-2 text-sm text-muted">
+            <h2 className="text-xl font-semibold text-[#202A36]">Payment successful</h2>
+            <p className="mt-2 text-sm text-gray-500">
               Pro is now active. Enjoy 200 recommendations per day.
             </p>
-            <div className="mt-5 rounded-2xl bg-accent/10 px-4 py-3 text-sm font-medium text-accent ring-1 ring-accent/20">
+            <div className="mt-5 rounded-2xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
               Pro active — 200 runs/day unlocked
             </div>
             <button
               type="button"
               onClick={onClose}
-              className="btn-primary mt-5 w-full justify-center"
+              className="mt-5 w-full rounded-full bg-[#202A36] px-6 py-3 font-semibold text-white transition-colors hover:bg-[#1a2229] active:scale-95"
             >
               Start exploring
             </button>
-            <p className="mt-4 text-xs text-faint">
+            <p className="mt-4 text-xs text-gray-400">
               Test mode — no real charge. Stripe-ready.
             </p>
           </>
@@ -105,15 +105,15 @@ function CheckoutModal({
 
         {step === "error" && (
           <>
-            <div className="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-full bg-rose-500/15 ring-1 ring-rose-500/30">
-              <XCircle size={28} className="text-rose-400" aria-hidden="true" />
+            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-red-100">
+              <XCircle size={28} className="text-red-500" />
             </div>
-            <h2 className="font-display text-xl font-700">Payment failed</h2>
-            <p className="mt-2 text-sm text-muted">{error || "Something went wrong. Please try again."}</p>
+            <h2 className="text-xl font-semibold text-[#202A36]">Payment failed</h2>
+            <p className="mt-2 text-sm text-gray-500">{error || "Something went wrong. Please try again."}</p>
             <button
               type="button"
               onClick={onClose}
-              className="btn-ghost mt-5 w-full justify-center"
+              className="mt-5 w-full rounded-full border border-gray-200 bg-white px-6 py-3 font-semibold text-gray-700 transition-colors hover:bg-gray-50"
             >
               Dismiss
             </button>
@@ -144,6 +144,7 @@ function PlansContent() {
         }
       })
       .catch(() => {
+        // Use defaults if API unavailable
         setPlans([
           { id: "free", name: "Free", price_usd: 0, limit: 10 },
           { id: "pro", name: "Pro", price_usd: 19, limit: 200 },
@@ -154,6 +155,7 @@ function PlansContent() {
   async function handleUpgrade() {
     setCheckoutStep("processing");
     setCheckoutError(null);
+    // Simulate realistic checkout delay
     await new Promise((r) => setTimeout(r, 1200));
     try {
       await apiSubscribe("pro");
@@ -188,60 +190,61 @@ function PlansContent() {
   const isPro = user?.plan === "pro";
 
   return (
-    <main className="min-h-screen text-white">
+    <main className="min-h-screen bg-gray-50 text-gray-900">
       <CheckoutModal step={checkoutStep} error={checkoutError} onClose={closeModal} />
       <PremiumNav />
 
-      <section className="mx-auto max-w-5xl px-6 pb-20 pt-8 md:px-8">
-        <div className="reveal" style={{ animationDelay: "60ms" }}>
-          <span className="pill">Plans</span>
-          <h1 className="mt-4 font-display text-4xl font-700 tracking-tight md:text-5xl">
-            Choose your plan
-          </h1>
-          <p className="mt-4 max-w-xl text-lg leading-7 text-muted">
-            Free gets you started. Pro unlocks full AI power — 20x more recommendations per day.
-          </p>
-        </div>
+      <section className="mx-auto max-w-5xl px-8 pb-20 pt-8">
+        <p className="text-sm font-semibold uppercase text-gray-500">Plans</p>
+        <h1 className="mt-3 text-4xl font-semibold text-[#202A36] md:text-5xl">
+          Choose your plan
+        </h1>
+        <p className="mt-4 max-w-xl text-lg text-gray-600 leading-7">
+          Free gets you started. Pro unlocks full AI power — 20x more recommendations per day.
+        </p>
 
         {cancelSuccess && (
-          <div className="reveal mt-6 flex items-center gap-2 rounded-2xl bg-accent/10 px-5 py-4 text-sm text-accent ring-1 ring-accent/25" style={{ animationDelay: "120ms" }}>
-            <CheckCircle2 size={15} aria-hidden="true" />
+          <div className="mt-6 flex items-center gap-2 rounded-2xl bg-emerald-50 px-5 py-4 text-sm text-emerald-700">
+            <CheckCircle2 size={15} />
             Subscription cancelled. You keep Pro until the period ends.
           </div>
         )}
 
         <div className="mt-10 grid gap-5 md:grid-cols-2">
           {/* Free Plan */}
-          <div
-            className={`reveal glass-card glass-hi flex flex-col p-8 transition-transform duration-200 hover:-translate-y-1 ${isPro ? "opacity-70" : "ring-1 ring-white/15"}`}
-            style={{ animationDelay: "120ms" }}
-          >
+          <div className={`relative rounded-3xl border bg-white p-8 shadow-[0_24px_70px_rgba(32,42,54,0.08)] ${isPro ? "border-gray-200 opacity-80" : "border-gray-300"}`}>
             {!isPro && (
-              <span className="pill mb-1 self-start">Current plan</span>
+              <div className="mb-1 inline-flex items-center rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-600">
+                Current plan
+              </div>
             )}
-            <h2 className="mt-3 font-display text-2xl font-700">Free</h2>
+            <h2 className="mt-3 text-2xl font-semibold text-[#202A36]">Free</h2>
             <div className="mt-2 flex items-baseline gap-1">
-              <span className="font-display text-4xl font-800">$0</span>
-              <span className="text-muted">/month</span>
+              <span className="text-4xl font-bold text-[#202A36]">$0</span>
+              <span className="text-gray-500">/month</span>
             </div>
-            <p className="mt-2 text-sm text-muted">10 AI recommendations per day</p>
+            <p className="mt-2 text-sm text-gray-500">10 AI recommendations per day</p>
 
             <ul className="mt-6 grid gap-3">
               {FREE_FEATURES.map((f) => (
-                <li key={f} className="flex items-start gap-3 text-sm text-muted">
-                  <Check size={15} className="mt-0.5 shrink-0 text-faint" aria-hidden="true" />
+                <li key={f} className="flex items-start gap-3 text-sm text-gray-700">
+                  <Check size={15} className="mt-0.5 shrink-0 text-gray-400" />
                   {f}
                 </li>
               ))}
             </ul>
 
-            <div className="mt-auto pt-8">
+            <div className="mt-8">
               {isPro ? (
-                <div className="btn-ghost w-full cursor-default justify-center opacity-50">
+                <button
+                  type="button"
+                  disabled
+                  className="w-full rounded-full border border-gray-200 py-3 text-sm font-semibold text-gray-400"
+                >
                   Included in Pro
-                </div>
+                </button>
               ) : (
-                <div className="flex w-full items-center justify-center rounded-full bg-white/5 py-3 text-sm font-semibold text-muted ring-1 ring-white/10">
+                <div className="w-full rounded-full border border-gray-200 bg-gray-50 py-3 text-center text-sm font-semibold text-gray-500">
                   Current plan
                 </div>
               )}
@@ -249,44 +252,34 @@ function PlansContent() {
           </div>
 
           {/* Pro Plan */}
-          <div
-            className={`reveal flex flex-col rounded-3xl p-8 transition-transform duration-200 hover:-translate-y-1 ${
-              isPro
-                ? "glass-card glass-hi ring-1 ring-gold/40"
-                : "glass-strong ring-1 ring-accent/40"
-            }`}
-            style={{ animationDelay: "180ms" }}
-          >
-            <span className={`pill self-start mb-1 ${isPro ? "pill-gold" : "pill-accent"}`}>
-              <Zap size={11} fill="currentColor" aria-hidden="true" />
+          <div className={`relative rounded-3xl border p-8 shadow-[0_32px_80px_rgba(32,42,54,0.18)] ${isPro ? "border-amber-300 bg-amber-50/30" : "border-[#202A36] bg-[#202A36]"}`}>
+            {/* Badge */}
+            <div className={`mb-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${isPro ? "bg-amber-100 text-amber-800" : "bg-white/20 text-white"}`}>
+              <Zap size={11} fill="currentColor" />
               {isPro ? "Current plan" : "Most popular"}
-            </span>
-
-            <h2 className="mt-3 font-display text-2xl font-700">Pro</h2>
-            <div className="mt-2 flex items-baseline gap-1">
-              <span className="font-display text-4xl font-800">$19</span>
-              <span className="text-muted">/month</span>
             </div>
-            <p className="mt-2 text-sm text-muted">200 AI recommendations per day</p>
+
+            <h2 className={`mt-3 text-2xl font-semibold ${isPro ? "text-[#202A36]" : "text-white"}`}>Pro</h2>
+            <div className="mt-2 flex items-baseline gap-1">
+              <span className={`text-4xl font-bold ${isPro ? "text-[#202A36]" : "text-white"}`}>$19</span>
+              <span className={isPro ? "text-gray-500" : "text-white/60"}>/month</span>
+            </div>
+            <p className={`mt-2 text-sm ${isPro ? "text-gray-500" : "text-white/60"}`}>200 AI recommendations per day</p>
 
             <ul className="mt-6 grid gap-3">
               {PRO_FEATURES.map((f) => (
-                <li key={f} className="flex items-start gap-3 text-sm text-muted">
-                  <Check
-                    size={15}
-                    className={`mt-0.5 shrink-0 ${isPro ? "text-gold" : "text-accent"}`}
-                    aria-hidden="true"
-                  />
+                <li key={f} className={`flex items-start gap-3 text-sm ${isPro ? "text-gray-700" : "text-white/85"}`}>
+                  <Check size={15} className={`mt-0.5 shrink-0 ${isPro ? "text-amber-500" : "text-amber-400"}`} />
                   {f}
                 </li>
               ))}
             </ul>
 
-            <div className="mt-auto pt-8">
+            <div className="mt-8">
               {isPro ? (
                 <div className="grid gap-3">
-                  <div className="flex w-full items-center justify-center gap-2 rounded-full bg-gold/15 py-3 text-sm font-semibold text-gold ring-1 ring-gold/30">
-                    <Zap size={14} fill="currentColor" aria-hidden="true" />
+                  <div className="flex w-full items-center justify-center gap-2 rounded-full bg-amber-100 py-3 text-sm font-semibold text-amber-800">
+                    <Zap size={14} fill="currentColor" />
                     Pro active
                   </div>
                   {!cancelSuccess && (
@@ -294,9 +287,9 @@ function PlansContent() {
                       type="button"
                       onClick={handleCancel}
                       disabled={cancelling}
-                      className="btn-ghost flex w-full items-center justify-center gap-2 border-rose-500/40 py-2.5 text-sm text-rose-400 hover:border-rose-500/60 hover:bg-rose-500/10"
+                      className="flex w-full items-center justify-center gap-2 rounded-full border border-red-200 py-2.5 text-sm font-medium text-red-600 transition-colors hover:bg-red-50"
                     >
-                      {cancelling ? <Loader2 size={13} className="animate-spin" aria-hidden="true" /> : <XCircle size={13} aria-hidden="true" />}
+                      {cancelling ? <Loader2 size={13} className="animate-spin" /> : <XCircle size={13} />}
                       {cancelling ? "Cancelling…" : "Cancel subscription"}
                     </button>
                   )}
@@ -305,17 +298,17 @@ function PlansContent() {
                 <button
                   type="button"
                   onClick={handleUpgrade}
-                  className="btn-primary w-full justify-center"
+                  className="group flex w-full items-center justify-center gap-2 rounded-full bg-white py-3 text-sm font-semibold text-[#202A36] shadow-md transition-all hover:shadow-lg hover:scale-[1.02] active:scale-95"
                 >
-                  <Zap size={15} fill="currentColor" aria-hidden="true" />
+                  <Zap size={15} fill="currentColor" className="text-amber-500" />
                   Upgrade to Pro — $19/mo
                 </button>
               )}
             </div>
 
             {!isPro && (
-              <p className="mt-4 flex items-center justify-center gap-1.5 text-xs text-faint">
-                <Lock size={11} aria-hidden="true" />
+              <p className="mt-4 flex items-center justify-center gap-1.5 text-xs text-white/50">
+                <Lock size={11} />
                 Test mode — no real charge. Stripe-ready.
               </p>
             )}
@@ -323,12 +316,12 @@ function PlansContent() {
         </div>
 
         {/* FAQ note */}
-        <div className="reveal glass-card glass-hi mt-10 p-6" style={{ animationDelay: "240ms" }}>
+        <div className="mt-10 rounded-3xl border border-gray-200 bg-white p-6 shadow-[0_8px_30px_rgba(32,42,54,0.06)]">
           <div className="flex items-start gap-3">
-            <AlertCircle size={18} className="mt-0.5 shrink-0 text-accent2" aria-hidden="true" />
-            <div className="text-sm">
-              <p className="font-semibold text-white">About billing</p>
-              <p className="mt-1 leading-6 text-muted">
+            <AlertCircle size={18} className="mt-0.5 shrink-0 text-gray-400" />
+            <div className="text-sm text-gray-600">
+              <p className="font-semibold text-gray-800">About billing</p>
+              <p className="mt-1">
                 This is a simulated billing system — no real charges are made. The checkout flow is
                 designed to be Stripe-ready, meaning it can be upgraded to live payments without
                 changing the UI or data model. All plan limits and prices are loaded from the server.

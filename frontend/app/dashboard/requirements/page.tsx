@@ -1,20 +1,13 @@
 "use client";
 
-import {
-  ArrowRight,
-  Check,
-  ClipboardList,
-  Loader2,
-  Plane,
-  SlidersHorizontal,
-  Sparkles
-} from "lucide-react";
+import { ArrowRight, Check, ClipboardList, Loader2, Plane, Sparkles, SlidersHorizontal } from "lucide-react";
 import type { ReactNode } from "react";
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { PremiumNav } from "@/components/PremiumNav";
-import { createTravelRequest, runRecommendations } from "@/lib/api";
+import { ApiError, createTravelRequest, runRecommendations } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 import { readTripDraft, writeTripDraft } from "@/lib/tripDraft";
 
 const continents = ["Asia", "Europe", "Africa", "North America", "South America", "Oceania"];
@@ -31,22 +24,8 @@ const categories = [
   "luxury",
   "food"
 ];
-const priorities = [
-  "security",
-  "budget_fit",
-  "visa_ease",
-  "hotel_availability",
-  "flight_affordability",
-  "hospitality"
-];
-const tripTypes = [
-  "Family package",
-  "Luxury escape",
-  "Religious journey",
-  "Historic route",
-  "Adventure trip",
-  "Nature retreat"
-];
+const priorities = ["security", "budget_fit", "visa_ease", "hotel_availability", "flight_affordability", "hospitality"];
+const tripTypes = ["Family package", "Luxury escape", "Religious journey", "Historic route", "Adventure trip", "Nature retreat"];
 const suggestionGroups = [
   "halal food nearby",
   "family-safe hotels",
@@ -62,27 +41,21 @@ const suggestionGroups = [
 
 export default function RequirementsPage() {
   const router = useRouter();
+  const { user } = useAuth();
   const [selectedContinents, setSelectedContinents] = useState<string[]>(["Asia"]);
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([
-    "historic",
-    "religious",
-    "mountains"
-  ]);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(["historic", "religious", "mountains"]);
   const [loading, setLoading] = useState(false);
   const [transitioning, setTransitioning] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setLoading(true);
     setError(null);
+
     const form = new FormData(event.currentTarget);
     const draft = readTripDraft();
     const priorityWeights = Object.fromEntries(
-      priorities.map((priority, index) => [
-        priority,
-        Number(form.get(priority) || priorities.length - index)
-      ])
+      priorities.map((priority, index) => [priority, Number(form.get(priority) || (priorities.length - index))])
     );
 
     const payload: Record<string, unknown> = {
@@ -90,14 +63,21 @@ export default function RequirementsPage() {
       preferred_continents: selectedContinents,
       interests: selectedCategories,
       travel_style: String(form.get("travel_style") || "Family package"),
-      accommodation_preference: String(
-        form.get("accommodation_preference") || "4-star balanced hotel"
-      ),
+      accommodation_preference: String(form.get("accommodation_preference") || "4-star balanced hotel"),
       food_preference: String(form.get("food_preference") || "Halal friendly"),
       accessibility_needs: String(form.get("accessibility_needs") || "") || undefined,
       special_requirements: String(form.get("special_requirements") || "") || undefined,
       priority_weights: priorityWeights
     };
+
+    // Auth-gate: save draft and redirect to login if not signed in
+    if (!user) {
+      writeTripDraft(payload);
+      router.push("/login");
+      return;
+    }
+
+    setLoading(true);
     writeTripDraft(payload);
 
     try {
@@ -119,9 +99,7 @@ export default function RequirementsPage() {
         preferred_continents: selectedContinents,
         interests: selectedCategories,
         travel_style: String(payload.travel_style || "Family package"),
-        accommodation_preference: String(
-          payload.accommodation_preference || "4-star balanced hotel"
-        ),
+        accommodation_preference: String(payload.accommodation_preference || "4-star balanced hotel"),
         food_preference: String(payload.food_preference || "Halal friendly"),
         accessibility_needs: payload.accessibility_needs as string | undefined,
         special_requirements: payload.special_requirements as string | undefined,
@@ -132,56 +110,50 @@ export default function RequirementsPage() {
       setTransitioning(true);
       window.setTimeout(() => router.push(`/results/${request.id}`), 900);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not generate response");
+      if (err instanceof ApiError) {
+        if (err.status === 401) {
+          writeTripDraft(payload);
+          router.push("/login");
+          return;
+        }
+        if (err.status === 402) {
+          setError("Daily limit reached — upgrade to Pro to continue.");
+          router.push("/plans");
+          setLoading(false);
+          return;
+        }
+        setError(err.message);
+      } else {
+        setError(err instanceof Error ? err.message : "Could not generate response");
+      }
       setLoading(false);
     }
   }
 
   return (
-    <main className="min-h-screen text-white">
+    <main className="min-h-screen bg-gray-50 text-gray-900">
       {transitioning ? <PlaneTransition /> : null}
       <PremiumNav />
-
-      <section className="mx-auto max-w-7xl px-6 pb-16 pt-8 md:px-8">
-        <span className="pill reveal" style={{ animationDelay: "60ms" }}>
-          Requirements
-        </span>
-        <h1
-          className="reveal mt-6 max-w-4xl font-display text-5xl font-700 leading-[0.98] tracking-tight md:text-7xl"
-          style={{ animationDelay: "120ms" }}
-        >
-          Tell the AI what kind of
-          <br />
-          <span className="shimmer-text">trip feels right.</span>
+      <section className="mx-auto max-w-7xl px-8 pb-16 pt-8">
+        <p className="text-sm font-semibold uppercase text-gray-500">Requirements</p>
+        <h1 className="mt-3 max-w-4xl text-5xl font-semibold leading-none text-[#202A36] md:text-7xl">
+          Tell the AI what kind of trip feels right.
         </h1>
-        <p
-          className="reveal mt-5 max-w-2xl text-lg leading-8 text-muted"
-          style={{ animationDelay: "200ms" }}
-        >
-          Dropdowns keep the AI grounded. Checkboxes make keyword matching reliable. Text boxes
-          capture personal details that structured fields cannot.
+        <p className="mt-5 max-w-2xl text-lg leading-8 text-gray-600">
+          Dropdowns keep the AI grounded. Checkboxes make keyword matching reliable. Text boxes capture personal details that structured fields cannot.
         </p>
 
         <form onSubmit={submit} className="mt-10 grid gap-5 lg:grid-cols-[0.9fr_1.1fr]">
-          {/* Structured requirements */}
-          <Panel title="Structured requirements" icon={<ClipboardList />} delay={260}>
+          <Panel title="Structured requirements" icon={<ClipboardList />}>
             <Field label="Trip type">
-              <select
-                name="travel_style"
-                defaultValue="Family package"
-                className="input-premium"
-              >
+              <select name="travel_style" defaultValue="Family package" className="input-premium">
                 {tripTypes.map((type) => (
                   <option key={type}>{type}</option>
                 ))}
               </select>
             </Field>
             <Field label="Accommodation preference">
-              <select
-                name="accommodation_preference"
-                defaultValue="4-star balanced hotel"
-                className="input-premium"
-              >
+              <select name="accommodation_preference" defaultValue="4-star balanced hotel" className="input-premium">
                 <option>Budget clean hotel</option>
                 <option>4-star balanced hotel</option>
                 <option>5-star luxury hotel</option>
@@ -190,11 +162,7 @@ export default function RequirementsPage() {
               </select>
             </Field>
             <Field label="Food preference">
-              <select
-                name="food_preference"
-                defaultValue="Halal friendly"
-                className="input-premium"
-              >
+              <select name="food_preference" defaultValue="Halal friendly" className="input-premium">
                 <option>No preference</option>
                 <option>Halal friendly</option>
                 <option>Vegetarian friendly</option>
@@ -203,20 +171,11 @@ export default function RequirementsPage() {
               </select>
             </Field>
             <Field label="Accessibility or comfort">
-              <input
-                name="accessibility_needs"
-                placeholder="Low walking, stroller friendly, elderly support"
-                className="input-premium"
-              />
+              <input name="accessibility_needs" placeholder="Low walking, stroller friendly, elderly support" className="input-premium" />
             </Field>
           </Panel>
 
-          {/* Categories, suggestions & AI priority */}
-          <Panel
-            title="Categories, suggestions, and AI priority"
-            icon={<Sparkles />}
-            delay={320}
-          >
+          <Panel title="Categories, suggestions, and AI priority" icon={<Sparkles />}>
             <Field label="Preferred continents" asDiv>
               <ToggleGrid
                 options={continents}
@@ -236,20 +195,14 @@ export default function RequirementsPage() {
             <Field label="Smart suggestions" asDiv>
               <div className="flex flex-wrap gap-2" role="list" aria-label="Suggested travel preferences">
                 {suggestionGroups.map((suggestion) => (
-                  <span
-                    key={suggestion}
-                    role="listitem"
-                    className="pill text-xs"
-                  >
+                  <span key={suggestion} role="listitem" className="rounded-full border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-600">
                     {suggestion}
                   </span>
                 ))}
               </div>
             </Field>
             <label className="grid gap-2">
-              <span className="text-sm font-semibold text-muted">
-                Write all custom requirements
-              </span>
+              <span className="text-sm font-semibold text-gray-700">Write all custom requirements</span>
               <textarea
                 name="special_requirements"
                 rows={4}
@@ -259,75 +212,40 @@ export default function RequirementsPage() {
             </label>
           </Panel>
 
-          {/* Priority sliders */}
-          <div
-            className="glass-strong glass-card reveal lg:col-span-2 p-6 md:p-8"
-            style={{ animationDelay: "380ms" }}
-          >
+          <div className="lg:col-span-2 rounded-3xl bg-[#202A36] p-6 text-white md:p-8">
             <div className="grid gap-8 lg:grid-cols-[0.75fr_1.25fr]">
               <div>
-                <div className="grid h-11 w-11 place-items-center rounded-2xl bg-white/8 text-accent mb-5">
-                  <SlidersHorizontal size={20} aria-hidden="true" />
-                </div>
-                <h2 className="font-display text-3xl font-700">Rank the compromise.</h2>
-                <p className="mt-3 text-sm leading-6 text-muted">
-                  These sliders decide whether the AI favors safety, budget, visa ease, hotel
-                  comfort, flight availability, or hospitality.
+                <SlidersHorizontal className="mb-5" aria-hidden="true" />
+                <h2 className="text-3xl font-semibold">Rank the compromise.</h2>
+                <p className="mt-3 text-sm leading-6 text-white/65">
+                  These sliders decide whether the AI favors safety, budget, visa ease, hotel comfort, flight availability, or hospitality.
                 </p>
               </div>
               <div className="grid gap-4 md:grid-cols-2">
                 {priorities.map((priority, index) => (
                   <label key={priority} className="grid gap-2 text-sm">
-                    <span className="capitalize text-muted">
-                      {priority.replaceAll("_", " ")}
-                    </span>
-                    <input
-                      name={priority}
-                      type="range"
-                      min="1"
-                      max="10"
-                      defaultValue={10 - index}
-                    />
+                    <span className="capitalize text-white/85">{priority.replaceAll("_", " ")}</span>
+                    <input name={priority} type="range" min="1" max="10" defaultValue={10 - index} />
                   </label>
                 ))}
               </div>
             </div>
           </div>
 
-          {/* Error */}
-          {error ? (
-            <p
-              role="alert"
-              aria-live="assertive"
-              className="lg:col-span-2 rounded-2xl bg-rose-400/10 px-4 py-3 text-sm text-rose-400 ring-1 ring-rose-400/20"
-            >
-              {error}
-            </p>
-          ) : null}
+          {error ? <p role="alert" aria-live="assertive" className="lg:col-span-2 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p> : null}
 
-          {/* Submit bar */}
-          <div
-            className="glass-card glass-hi reveal lg:col-span-2 flex flex-col justify-between gap-4 p-5 md:flex-row md:items-center"
-            style={{ animationDelay: "440ms" }}
-          >
+          <div className="lg:col-span-2 flex flex-col justify-between gap-4 rounded-3xl border border-gray-200 bg-white p-5 shadow-[0_24px_70px_rgba(32,42,54,0.10)] md:flex-row md:items-center">
             <div>
-              <p className="font-display font-600 text-white">Generate premium response cards</p>
-              <p className="text-sm text-muted">
-                Expected MVP time: seconds locally. Live web validation can take longer when API
-                keys are enabled.
-              </p>
+              <p className="font-semibold text-[#202A36]">Generate premium response cards</p>
+              <p className="text-sm text-gray-500">Expected MVP time: seconds locally. Live web validation can take longer when API keys are enabled.</p>
             </div>
             <button
               type="submit"
               disabled={loading}
               aria-busy={loading}
-              className="btn-primary disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#202A36] px-5 py-3 font-semibold text-white transition-colors hover:bg-[#1a2229] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#202A36] focus-visible:ring-offset-2 disabled:opacity-60 active:scale-95"
             >
-              {loading ? (
-                <Loader2 className="animate-spin" size={18} aria-hidden="true" />
-              ) : (
-                <ArrowRight size={18} aria-hidden="true" />
-              )}
+              {loading ? <Loader2 className="animate-spin" size={18} aria-hidden="true" /> : <ArrowRight size={18} aria-hidden="true" />}
               {loading ? "Generating response" : "Generate response"}
             </button>
           </div>
@@ -339,33 +257,18 @@ export default function RequirementsPage() {
 
 function PlaneTransition() {
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 backdrop-blur-md">
+    <div className="fixed inset-0 z-50 grid place-items-center bg-[#202A36]/90 backdrop-blur-md">
       <Plane className="plane-fly text-white" size={72} />
     </div>
   );
 }
 
-function Panel({
-  title,
-  icon,
-  children,
-  delay = 0
-}: {
-  title: string;
-  icon: ReactNode;
-  children: ReactNode;
-  delay?: number;
-}) {
+function Panel({ title, icon, children }: { title: string; icon: ReactNode; children: ReactNode }) {
   return (
-    <div
-      className="glass-strong glass-card reveal p-6"
-      style={{ animationDelay: `${delay}ms` }}
-    >
+    <div className="rounded-3xl border border-gray-200 bg-white p-6 shadow-[0_24px_70px_rgba(32,42,54,0.08)]">
       <div className="mb-5 flex items-center gap-3">
-        <div className="grid h-10 w-10 place-items-center rounded-2xl bg-white/8 text-accent">
-          {icon}
-        </div>
-        <h2 className="font-display text-xl font-600 text-white">{title}</h2>
+        <div className="grid h-10 w-10 place-items-center rounded-full bg-gray-100 text-[#202A36]">{icon}</div>
+        <h2 className="text-xl font-semibold text-[#202A36]">{title}</h2>
       </div>
       <div className="grid gap-4">{children}</div>
     </div>
@@ -375,7 +278,7 @@ function Panel({
 function Field({
   label,
   children,
-  asDiv
+  asDiv,
 }: {
   label: string;
   children: ReactNode;
@@ -384,14 +287,14 @@ function Field({
   if (asDiv) {
     return (
       <div className="grid gap-2">
-        <p className="text-sm font-semibold text-muted">{label}</p>
+        <p className="text-sm font-semibold text-gray-700">{label}</p>
         {children}
       </div>
     );
   }
   return (
     <label className="grid gap-2">
-      <span className="text-sm font-semibold text-muted">{label}</span>
+      <span className="text-sm font-semibold text-gray-700">{label}</span>
       {children}
     </label>
   );
@@ -401,7 +304,7 @@ function ToggleGrid({
   options,
   selected,
   onChange,
-  ariaLabel
+  ariaLabel,
 }: {
   options: string[];
   selected: string[];
@@ -416,23 +319,15 @@ function ToggleGrid({
           <button
             type="button"
             key={option}
-            onClick={() =>
-              onChange(
-                active
-                  ? selected.filter((item) => item !== option)
-                  : [...selected, option]
-              )
-            }
+            onClick={() => onChange(active ? selected.filter((item) => item !== option) : [...selected, option])}
             aria-pressed={active}
-            className={`rounded-full border px-3 py-2 text-sm capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-1 focus-visible:ring-offset-transparent ${
+            className={`rounded-full border px-3 py-2 text-sm capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#202A36] focus-visible:ring-offset-1 ${
               active
-                ? "border-accent/60 bg-accent/15 text-accent"
-                : "border-white/15 bg-white/5 text-muted hover:bg-white/10 hover:text-white"
+                ? "border-[#202A36] bg-[#202A36] text-white"
+                : "border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100"
             }`}
           >
-            {active ? (
-              <Check className="mr-1 inline" size={14} aria-hidden="true" />
-            ) : null}
+            {active ? <Check className="mr-1 inline" size={14} aria-hidden="true" /> : null}
             {option.replaceAll("_", " ")}
           </button>
         );
