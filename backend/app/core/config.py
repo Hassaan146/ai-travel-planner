@@ -28,12 +28,13 @@ class Settings(BaseSettings):
     resend_api_key: str | None = None
     email_from: str = "AI Travel Planner <onboarding@resend.dev>"
 
-    # --- AI synthesis (Anthropic Claude) ---
-    # `ai_model_provider_key` kept for backwards compatibility with the original
-    # blueprint/env naming; `anthropic_api_key` is preferred.
+    # --- AI synthesis (Groq) ---
+    # `groq_api_key` is the preferred key.  The old Anthropic / generic fields are
+    # kept as harmless fallbacks so existing deployments are not broken.
+    groq_api_key: str | None = None
     anthropic_api_key: str | None = None
     ai_model_provider_key: str | None = None
-    ai_model: str = "claude-haiku-4-5-20251001"
+    ai_model: str = "llama-3.3-70b-versatile"
     ai_max_tokens: int = 600
     # Per-request hard ceiling on synthesis calls — cost protection (security doc, AI rules).
     ai_max_calls_per_request: int = 8
@@ -77,8 +78,8 @@ class Settings(BaseSettings):
 
     @property
     def llm_api_key(self) -> str | None:
-        """Prefer the explicit Anthropic key, fall back to the legacy generic name."""
-        return self.anthropic_api_key or self.ai_model_provider_key
+        """Prefer Groq key; fall back to legacy Anthropic fields for old deployments."""
+        return self.groq_api_key or self.anthropic_api_key or self.ai_model_provider_key
 
     @property
     def supabase_configured(self) -> bool:

@@ -1,9 +1,9 @@
 """LLM synthesis layer (GoF: Adapter + Null Object; GRASP: Protected Variations).
 
-Wraps Anthropic's Messages API behind the `LLMClient` interface. Talks HTTP directly via
-httpx (already a dependency) to avoid SDK drift and keep the dependency surface small
-(security doc §10). When no key is configured, `NullLLMClient` is returned so every caller
-degrades gracefully to deterministic copy.
+Wraps Groq's OpenAI-compatible chat completions API behind the `LLMClient` interface.
+Talks HTTP directly via httpx (already a dependency) to avoid SDK drift and keep the
+dependency surface small (security doc §10). When no key is configured, `NullLLMClient`
+is returned so every caller degrades gracefully to deterministic copy.
 
 Security posture (security doc, AI/LLM rules + blueprint §16):
 - API key is server-side only.
@@ -24,8 +24,7 @@ from app.domain.interfaces import LLMClient
 
 logger = get_logger("app.ai")
 
-_ANTHROPIC_URL = "https://api.anthropic.com/v1/messages"
-_ANTHROPIC_VERSION = "2023-06-01"
+_GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 
 
 class NullLLMClient(LLMClient):
@@ -39,7 +38,7 @@ class NullLLMClient(LLMClient):
         return None
 
 
-class AnthropicLLMClient(LLMClient):
+class GroqLLMClient(LLMClient):
     def __init__(self, api_key: str, model: str, default_max_tokens: int) -> None:
         self._api_key = api_key
         self._model = model
@@ -54,17 +53,18 @@ class AnthropicLLMClient(LLMClient):
         try:
             with httpx.Client(timeout=20) as client:
                 response = client.post(
-                    _ANTHROPIC_URL,
+                    _GROQ_URL,
                     headers={
-                        "x-api-key": self._api_key,
-                        "anthropic-version": _ANTHROPIC_VERSION,
+                        "Authorization": f"Bearer {self._api_key}",
                         "content-type": "application/json",
                     },
                     json={
                         "model": self._model,
                         "max_tokens": capped,
-                        "system": system,
-                        "messages": [{"role": "user", "content": prompt}],
+                        "messages": [
+                            {"role": "system", "content": system},
+                            {"role": "user", "content": prompt},
+                        ],
                     },
                 )
                 response.raise_for_status()
@@ -73,15 +73,14 @@ class AnthropicLLMClient(LLMClient):
             logger.warning("LLM synthesis failed (%s); using deterministic fallback", type(exc).__name__)
             return None
 
-        parts = [block.get("text", "") for block in data.get("content", []) if block.get("type") == "text"]
-        text = "".join(parts).strip()
+        text = data["choices"][0]["message"]["content"].strip()
         return text or None
 
 
 @lru_cache(maxsize=1)
 def get_llm_client() -> LLMClient:
     if settings.llm_api_key:
-        logger.info("AI synthesis: Anthropic (%s)", settings.ai_model)
-        return AnthropicLLMClient(settings.llm_api_key, settings.ai_model, settings.ai_max_tokens)
+        logger.info("AI synthesis: Groq (%s)", settings.ai_model)
+        return GroqLLMClient(settings.llm_api_key, settings.ai_model, settings.ai_max_tokens)
     logger.info("AI synthesis: disabled (deterministic fallback)")
     return NullLLMClient()

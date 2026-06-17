@@ -8,10 +8,10 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen text-white flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <div className="h-8 w-8 rounded-full border-2 border-[#202A36] border-t-transparent animate-spin" />
-          <p className="text-sm text-gray-500">Loading…</p>
+          <div className="h-8 w-8 rounded-full border-2 border-accent border-t-transparent animate-spin" />
+          <p className="text-sm text-muted">Verifying access…</p>
         </div>
       </div>
     );
@@ -19,19 +19,19 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
 
   if (!user || user.role !== "admin") {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
-        <div className="max-w-sm w-full rounded-3xl bg-white border border-gray-200 shadow-[0_24px_70px_rgba(32,42,54,0.08)] p-10 text-center">
-          <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-red-50">
-            <ShieldX size={32} className="text-red-500" />
+      <div className="min-h-screen text-white flex items-center justify-center p-6">
+        <div className="glass-card glass-hi max-w-sm w-full p-10 text-center reveal">
+          <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-rose-500/15 ring-1 ring-rose-500/30">
+            <ShieldX size={32} className="text-rose-400" aria-hidden="true" />
           </div>
-          <h1 className="text-2xl font-semibold text-[#202A36]">Admin access required</h1>
-          <p className="mt-3 text-sm text-gray-500">
+          <h1 className="font-display text-2xl font-700 text-white">Admin access required</h1>
+          <p className="mt-3 text-sm text-muted">
             This page is restricted to administrators. Please sign in with an admin account to
             continue.
           </p>
           <a
             href="/login"
-            className="mt-6 inline-flex items-center justify-center rounded-full bg-[#202A36] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#1a2229]"
+            className="btn-primary mt-6 inline-flex items-center justify-center"
           >
             Sign in
           </a>
