@@ -15,7 +15,19 @@ from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging, get_logger
 from app.core.rate_limit import limiter
 from app.core.security import RequestContextMiddleware
-from app.routers import email, health, recommendations, travel_requests, trip_alerts
+from app.routers import (
+    admin,
+    auth,
+    billing,
+    business,
+    email,
+    health,
+    plans,
+    recommendations,
+    travel_requests,
+    trip_alerts,
+    usage,
+)
 
 configure_logging()
 logger = get_logger("app.main")
@@ -23,11 +35,16 @@ logger = get_logger("app.main")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Warm the repository (and, if present, the compiled LangGraph) at startup.
+    # Warm the repositories (and seed demo accounts) at startup.
+    from app.repositories.account_factory import get_account_repository
     from app.repositories.factory import get_repository
 
     repo = get_repository()
-    logger.info("Startup complete. Persistence=%s", type(repo).__name__)
+    account_repo = get_account_repository()  # also seeds demo accounts
+    logger.info(
+        "Startup complete. Persistence=%s Accounts=%s",
+        type(repo).__name__, type(account_repo).__name__,
+    )
     yield
 
 
@@ -68,6 +85,12 @@ register_exception_handlers(app)
 
 # --- Routes ---
 app.include_router(health.router, prefix="/api", tags=["health"])
+app.include_router(auth.router, prefix="/api/auth", tags=["auth"])
+app.include_router(plans.router, prefix="/api/plans", tags=["plans"])
+app.include_router(usage.router, prefix="/api/usage", tags=["usage"])
+app.include_router(billing.router, prefix="/api/billing", tags=["billing"])
+app.include_router(business.router, prefix="/api/business", tags=["business"])
+app.include_router(admin.router, prefix="/api/admin", tags=["admin"])
 app.include_router(travel_requests.router, prefix="/api/travel-requests", tags=["travel requests"])
 app.include_router(recommendations.router, prefix="/api/recommendations", tags=["recommendations"])
 app.include_router(email.router, prefix="/api/email", tags=["email"])

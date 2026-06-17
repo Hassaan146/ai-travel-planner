@@ -162,6 +162,26 @@ Added the two missing capabilities the backend now exposes:
   `visa_feasibility`, `data_origin`, `requires_budget_stretch`/`budget_overage_pct`,
   `ai_generated`; detail page shows `visa_notes` and `freshness`.
 
+## 8c. SaaS expansion (B2C plans + B2B sponsorship + admin)
+
+Spec: `SAAS_SPEC.md`. Built foundation-first (main agent) then 5 parallel agents.
+
+- **Foundation (main agent)**: built-in JWT auth (`core/auth.py`, `core/passwords.py`),
+  `AccountRepository` (Interface Segregation — separate from `TravelRepository`) + in-memory
+  impl + factory + **demo seed** (free/pro/owner/pending/admin), models (`accounts.py`,
+  `business.py`), `BillingGateway` + `SimulatedBillingGateway` (Stripe seam), router wiring,
+  frontend auth context (`lib/auth.tsx`, `lib/authClient.ts`) + provider.
+- **Agents (Sonnet ×5)**: SaaS-core (plans/usage/billing + 402 enforcement), B2B
+  (sponsorship AI assessment + admin), frontend auth/account/plans, frontend admin/business,
+  Supabase account repo + `saas_schema.sql`/`saas_policies.sql`.
+- **Verified integrated**: 162 backend tests pass; frontend `tsc` + build clean (14 routes);
+  live smoke test — auth, public plans, free-plan **402 at 10/day**, simulated upgrade
+  (plan→pro, $19 invoice, provider=simulated), B2B sponsored listing, admin stats + **live
+  approval** of the under-review business, 403 on unauthorized admin access.
+- Fix during integration: raised `rate_limit_ai` 10→30/min so the daily plan limit (402)
+  surfaces before the per-minute rate limit (429). B2B agent fixed a missing `Role` import.
+- **Demo accounts** (password `Demo1234!`): free@/pro@/owner@/pending@/admin@demo.com.
+
 ## 9. Changelog
 
 - 2026-06-17 — Repo explored end to end. Gaps identified. Architecture set. Build started.

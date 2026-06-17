@@ -44,3 +44,20 @@ def client():
     from app.main import app
 
     return TestClient(app)
+
+
+@pytest.fixture
+def authed_client():
+    """TestClient pre-authenticated as the seeded free demo user."""
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+
+    c = TestClient(app)
+    # Warm the account repo so demo accounts exist.
+    from app.repositories.account_factory import get_account_repository  # noqa: F401
+    res = c.post("/api/auth/login", json={"email": "free@demo.com", "password": "Demo1234!"})
+    assert res.status_code == 200, f"authed_client login failed: {res.text}"
+    token = res.json()["token"]
+    c.headers.update({"Authorization": f"Bearer {token}"})
+    return c

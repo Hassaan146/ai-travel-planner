@@ -39,11 +39,35 @@ class Settings(BaseSettings):
     ai_max_calls_per_request: int = 8
 
     # --- Rate limiting (security doc §2) ---
+    # AI limit kept above the free daily plan quota (10/day) so the plan limit (HTTP 402
+    # "Upgrade to Pro") is what users hit first, while still capping per-IP abuse.
     rate_limit_default: str = "60/minute"
-    rate_limit_ai: str = "10/minute"
+    rate_limit_ai: str = "30/minute"
     rate_limit_enabled: bool = True
 
+    # --- Auth / JWT (built-in auth, SAAS_SPEC §2) ---
+    # Demo default only; MUST be overridden in production via JWT_SECRET env var.
+    jwt_secret: str = "dev-insecure-change-me-in-production"
+    jwt_algorithm: str = "HS256"
+    jwt_expire_minutes: int = 60 * 24 * 7  # 7 days
+    seed_demo_accounts: bool = True
+    # Shared password for the seeded demo accounts (demo only).
+    demo_password: str = "Demo1234!"
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    # --- Plans & billing (SAAS_SPEC §1) ---
+    @property
+    def plan_limits(self) -> dict[str, int]:
+        """Daily recommendation-run quota per plan."""
+        return {"free": 10, "pro": 200}
+
+    @property
+    def plan_prices_usd(self) -> dict[str, int]:
+        """Monthly price per plan (USD). 0 for free."""
+        return {"free": 0, "pro": 19}
+
+    sponsorship_fee_usd: int = 99  # monthly B2B sponsorship fee (simulated)
 
     # ---- Derived helpers (Information Expert) ----
 
