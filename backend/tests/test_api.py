@@ -43,14 +43,14 @@ def test_security_headers_present(client):
     assert "X-Request-ID" in res.headers
 
 
-def test_full_recommendation_flow(client):
+def test_full_recommendation_flow(client, authed_client):
     # 1. Create request
     created = client.post("/api/travel-requests", json=_valid_payload())
     assert created.status_code == 200, created.text
     request_id = created.json()["id"]
 
-    # 2. Run recommendations
-    run = client.post(f"/api/recommendations/run/{request_id}")
+    # 2. Run recommendations (requires auth as of SAAS_SPEC §5)
+    run = authed_client.post(f"/api/recommendations/run/{request_id}")
     assert run.status_code == 200, run.text
     body = run.json()
     assert len(body["packages"]) >= 1

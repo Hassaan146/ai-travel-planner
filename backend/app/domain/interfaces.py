@@ -96,3 +96,17 @@ class EmailGateway(ABC):
     @abstractmethod
     async def send(self, *, to: str, subject: str, text: str, html: str | None = None) -> tuple[str, str | None, str | None]:
         """Return (status, provider_message_id, error_message)."""
+
+
+class BillingGateway(ABC):
+    """Payment boundary (GoF: Adapter) — Stripe-ready seam (SAAS_SPEC §8).
+
+    `SimulatedBillingGateway` activates plans instantly with realistic records; a
+    `StripeBillingGateway` can be dropped in later with no schema/UI change.
+    """
+
+    provider: str
+
+    @abstractmethod
+    def charge(self, *, user_id: str, amount_usd: int, description: str) -> tuple[str, str]:
+        """Return (status, provider_ref). status is 'paid' on success."""
