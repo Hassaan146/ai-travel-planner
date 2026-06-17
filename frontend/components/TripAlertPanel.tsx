@@ -46,7 +46,6 @@ export function TripAlertPanel({ recommendationId }: { recommendationId: string 
         value={alertType}
         onChange={(event) => setAlertType(event.target.value as TripAlertType)}
         className="input-premium"
-        aria-label="Alert type"
       >
         {ALERT_TYPES.map((type) => (
           <option key={type.value} value={type.value}>
@@ -60,20 +59,16 @@ export function TripAlertPanel({ recommendationId }: { recommendationId: string 
         type="email"
         placeholder="Email me the alert (optional)"
         className="input-premium"
-        autoComplete="email"
       />
       <button
         onClick={run}
         disabled={loading}
-        className="btn-primary disabled:opacity-60"
-        aria-label="Run disruption check"
+        className="inline-flex items-center justify-center gap-2 rounded-full bg-[#202A36] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#1a2229] disabled:opacity-60"
       >
-        {loading ? <Loader2 className="animate-spin" size={16} aria-hidden="true" /> : <BellRing size={16} aria-hidden="true" />}
-        {loading ? "Checking…" : "Run disruption check"}
+        {loading ? <Loader2 className="animate-spin" size={16} /> : <BellRing size={16} />}
+        {loading ? "Checking" : "Run disruption check"}
       </button>
-      {result ? (
-        <p className="text-sm text-muted" role="status" aria-live="polite">{result}</p>
-      ) : null}
+      {result ? <p className="text-sm text-gray-600">{result}</p> : null}
     </div>
   );
 }

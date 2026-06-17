@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { AlertTriangle, RefreshCw, Search } from "lucide-react";
+import { AlertTriangle, RefreshCw, Home } from "lucide-react";
 
 export default function ResultsError({
   error,
@@ -12,6 +12,7 @@ export default function ResultsError({
   reset: () => void;
 }) {
   useEffect(() => {
+    // Log to console so it's visible during the demo without a full error service
     console.error("[ResultsPage error]", error);
   }, [error]);
 
@@ -20,38 +21,39 @@ export default function ResultsError({
     error.message?.toLowerCase().includes("404");
 
   return (
-    <main className="grid min-h-screen place-items-center px-6 text-white">
-      <div className="w-full max-w-lg reveal">
-        <div className="glass-card glass-hi p-8">
-          <div className="mb-6 grid h-14 w-14 place-items-center rounded-2xl bg-rose-400/10 text-rose-400">
+    <main className="grid min-h-screen place-items-center bg-gray-50 px-6 text-gray-900">
+      <div className="w-full max-w-lg">
+        {/* Dark header strip */}
+        <div className="rounded-3xl bg-[#202A36] p-8 text-white">
+          <div className="mb-6 grid h-14 w-14 place-items-center rounded-2xl bg-white/10">
             <AlertTriangle size={28} aria-hidden="true" />
           </div>
 
           {is404 ? (
             <>
-              <span className="pill" style={{ color: "#fb7185", borderColor: "rgba(251,113,133,0.3)", background: "rgba(251,113,133,0.1)" }}>
+              <p className="text-sm font-semibold uppercase tracking-wider text-white/50">
                 Recommendations not found
-              </span>
-              <h1 className="mt-4 font-display text-3xl font-700 leading-tight text-white">
+              </p>
+              <h1 className="mt-3 text-4xl font-semibold leading-tight">
                 This result deck has expired or doesn&apos;t exist.
               </h1>
-              <p className="mt-4 text-base leading-7 text-muted">
+              <p className="mt-4 text-base leading-7 text-white/65">
                 Recommendation decks are generated on demand. If you followed an old link,
                 start a new search to generate a fresh set of ranked cards.
               </p>
             </>
           ) : (
             <>
-              <span className="pill" style={{ color: "#fb7185", borderColor: "rgba(251,113,133,0.3)", background: "rgba(251,113,133,0.1)" }}>
+              <p className="text-sm font-semibold uppercase tracking-wider text-white/50">
                 Something went wrong
-              </span>
-              <h1 className="mt-4 font-display text-3xl font-700 leading-tight text-white">
+              </p>
+              <h1 className="mt-3 text-4xl font-semibold leading-tight">
                 Could not load your recommendation deck.
               </h1>
-              <p className="mt-4 text-base leading-7 text-muted">
+              <p className="mt-4 text-base leading-7 text-white/65">
                 {error.message || "An unexpected error occurred while fetching your results."}
                 {error.digest ? (
-                  <span className="mt-2 block font-mono text-xs text-faint">
+                  <span className="block mt-2 font-mono text-xs text-white/35">
                     ref: {error.digest}
                   </span>
                 ) : null}
@@ -60,11 +62,12 @@ export default function ResultsError({
           )}
         </div>
 
+        {/* Action buttons */}
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           {!is404 && (
             <button
               onClick={reset}
-              className="btn-ghost"
+              className="inline-flex items-center justify-center gap-2 rounded-2xl border border-gray-200 bg-white px-5 py-4 text-sm font-semibold text-[#202A36] shadow-sm transition-all hover:bg-gray-50 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#202A36] focus-visible:ring-offset-2"
             >
               <RefreshCw size={16} aria-hidden="true" />
               Try again
@@ -72,10 +75,10 @@ export default function ResultsError({
           )}
           <Link
             href="/dashboard/requirements"
-            className="btn-primary"
+            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#202A36] px-5 py-4 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#1a2229] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#202A36] focus-visible:ring-offset-2 sm:col-span-1"
             style={{ gridColumn: is404 ? "1 / -1" : undefined }}
           >
-            <Search size={16} aria-hidden="true" />
+            <Home size={16} aria-hidden="true" />
             New search
           </Link>
         </div>

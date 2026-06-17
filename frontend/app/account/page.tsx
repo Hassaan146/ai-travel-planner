@@ -63,13 +63,17 @@ function formatDate(dateStr: string): string {
 function PlanBadge({ plan }: { plan: string }) {
   if (plan === "pro") {
     return (
-      <span className="pill pill-gold">
-        <Zap size={11} fill="currentColor" aria-hidden="true" />
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">
+        <Zap size={11} fill="currentColor" />
         Pro
       </span>
     );
   }
-  return <span className="pill">Free</span>;
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-600">
+      Free
+    </span>
+  );
 }
 
 function AccountContent() {
@@ -115,6 +119,7 @@ function AccountContent() {
       await refresh();
       setCancelSuccess(true);
       setShowCancelConfirm(false);
+      // Reload data
       const [usageData, subData] = await Promise.all([
         apiUsage().catch(() => null),
         apiSubscription().catch(() => null),
@@ -132,69 +137,67 @@ function AccountContent() {
   const isPro = user?.plan === "pro";
 
   return (
-    <main className="min-h-screen text-white">
+    <main className="min-h-screen bg-gray-50 text-gray-900">
       <PremiumNav />
-      <section className="mx-auto max-w-4xl px-6 pb-20 pt-8 md:px-8">
-        <div className="reveal" style={{ animationDelay: "60ms" }}>
-          <span className="pill">Account</span>
-          <h1 className="mt-4 font-display text-4xl font-700 tracking-tight md:text-5xl">Your profile</h1>
-        </div>
+      <section className="mx-auto max-w-4xl px-8 pb-16 pt-8">
+        <p className="text-sm font-semibold uppercase text-gray-500">Account</p>
+        <h1 className="mt-3 text-4xl font-semibold text-[#202A36] md:text-5xl">Your profile</h1>
 
         {dataLoading ? (
-          <div className="mt-16 flex items-center justify-center gap-3 text-muted">
-            <Loader2 size={20} className="animate-spin text-accent" aria-hidden="true" />
+          <div className="mt-12 flex items-center justify-center gap-3 text-gray-500">
+            <Loader2 size={20} className="animate-spin" />
             <span className="text-sm">Loading account data…</span>
           </div>
         ) : dataError ? (
-          <div className="mt-12 flex items-center gap-2 rounded-2xl bg-rose-500/15 px-5 py-4 text-sm text-rose-400 ring-1 ring-rose-500/30">
-            <AlertCircle size={16} className="shrink-0" aria-hidden="true" />
+          <div className="mt-12 flex items-center gap-2 rounded-2xl bg-red-50 px-5 py-4 text-sm text-red-700">
+            <AlertCircle size={16} className="shrink-0" />
             {dataError}
           </div>
         ) : (
           <div className="mt-8 grid gap-5">
             {/* Profile card */}
-            <div className="reveal glass-card glass-hi p-6" style={{ animationDelay: "120ms" }}>
+            <div className="rounded-3xl border border-gray-200 bg-white p-6 shadow-[0_24px_70px_rgba(32,42,54,0.08)]">
               <div className="mb-5 flex items-center gap-3">
-                <div className="grid h-10 w-10 place-items-center rounded-full bg-white/10">
-                  <User size={20} className="text-accent" aria-hidden="true" />
+                <div className="grid h-10 w-10 place-items-center rounded-full bg-gray-100 text-[#202A36]">
+                  <User size={20} />
                 </div>
-                <h2 className="font-display text-xl font-600">Profile</h2>
+                <h2 className="text-xl font-semibold text-[#202A36]">Profile</h2>
               </div>
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div className="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
-                  <p className="mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-faint">
-                    <User size={11} aria-hidden="true" /> Name
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div className="rounded-2xl border border-gray-100 bg-gray-50 p-4">
+                  <p className="mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400">
+                    <User size={11} /> Name
                   </p>
-                  <p className="font-medium text-white">{user?.full_name || "—"}</p>
+                  <p className="font-medium text-[#202A36]">{user?.full_name || "—"}</p>
                 </div>
-                <div className="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
-                  <p className="mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-faint">
-                    <Mail size={11} aria-hidden="true" /> Email
+                <div className="rounded-2xl border border-gray-100 bg-gray-50 p-4">
+                  <p className="mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400">
+                    <Mail size={11} /> Email
                   </p>
-                  <p className="truncate font-medium text-white">{user?.email}</p>
+                  <p className="truncate font-medium text-[#202A36]">{user?.email}</p>
                 </div>
-                <div className="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
-                  <p className="mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-faint">
-                    <Shield size={11} aria-hidden="true" /> Role
+                <div className="rounded-2xl border border-gray-100 bg-gray-50 p-4">
+                  <p className="mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-400">
+                    <Shield size={11} /> Role
                   </p>
-                  <p className="capitalize font-medium text-white">{user?.role}</p>
+                  <p className="capitalize font-medium text-[#202A36]">{user?.role}</p>
                 </div>
               </div>
             </div>
 
             {/* Plan + Usage */}
-            <div className="reveal glass-card glass-hi p-6" style={{ animationDelay: "180ms" }}>
+            <div className="rounded-3xl border border-gray-200 bg-white p-6 shadow-[0_24px_70px_rgba(32,42,54,0.08)]">
               <div className="mb-5 flex items-center gap-3">
-                <div className="grid h-10 w-10 place-items-center rounded-full bg-white/10">
-                  <BarChart3 size={20} className="text-accent2" aria-hidden="true" />
+                <div className="grid h-10 w-10 place-items-center rounded-full bg-gray-100 text-[#202A36]">
+                  <BarChart3 size={20} />
                 </div>
-                <h2 className="font-display text-xl font-600">Plan &amp; Usage</h2>
+                <h2 className="text-xl font-semibold text-[#202A36]">Plan &amp; Usage</h2>
               </div>
 
               <div className="mb-6 flex items-center gap-3">
                 <PlanBadge plan={user?.plan ?? "free"} />
                 {isPro && subscription && (
-                  <span className="text-sm text-muted">
+                  <span className="text-sm text-gray-500">
                     Renews {formatDate(subscription.current_period_end)}
                   </span>
                 )}
@@ -202,9 +205,9 @@ function AccountContent() {
                   <button
                     type="button"
                     onClick={() => router.push("/plans")}
-                    className="btn-primary ml-auto px-4 py-1.5 text-sm"
+                    className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-[#202A36] px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-[#1a2229] active:scale-95"
                   >
-                    <Zap size={13} fill="currentColor" aria-hidden="true" />
+                    <Zap size={13} fill="currentColor" />
                     Upgrade to Pro
                   </button>
                 )}
@@ -213,26 +216,26 @@ function AccountContent() {
               {usage && (
                 <div>
                   <div className="mb-2 flex justify-between text-sm">
-                    <span className="text-muted">Daily AI recommendations</span>
-                    <span className="font-semibold text-white">
+                    <span className="font-medium text-gray-700">Daily AI recommendations</span>
+                    <span className="font-semibold text-[#202A36]">
                       {usage.used} / {usage.limit}
                     </span>
                   </div>
-                  <div
-                    className="score-track"
-                    role="progressbar"
-                    aria-valuenow={usage.used}
-                    aria-valuemin={0}
-                    aria-valuemax={usage.limit}
-                    aria-label="Daily recommendation usage"
-                  >
-                    <div className="score-fill" style={{ width: `${usagePct}%` }} />
+                  <div className="score-track">
+                    <div
+                      className="score-fill"
+                      style={{ width: `${usagePct}%` }}
+                      role="progressbar"
+                      aria-valuenow={usage.used}
+                      aria-valuemin={0}
+                      aria-valuemax={usage.limit}
+                    />
                   </div>
-                  <div className="mt-2 flex justify-between text-xs text-faint">
+                  <div className="mt-2 flex justify-between text-xs text-gray-400">
                     <span>{usage.remaining} remaining today</span>
                     {usage.resets_at && (
                       <span className="flex items-center gap-1">
-                        <Calendar size={11} aria-hidden="true" />
+                        <Calendar size={11} />
                         Resets {formatDate(usage.resets_at)}
                       </span>
                     )}
@@ -243,40 +246,40 @@ function AccountContent() {
 
             {/* Billing / Subscription management */}
             {isPro && subscription && (
-              <div className="reveal glass-card glass-hi p-6" style={{ animationDelay: "240ms" }}>
+              <div className="rounded-3xl border border-gray-200 bg-white p-6 shadow-[0_24px_70px_rgba(32,42,54,0.08)]">
                 <div className="mb-5 flex items-center gap-3">
-                  <div className="grid h-10 w-10 place-items-center rounded-full bg-gold/15">
-                    <Zap size={20} className="text-gold" aria-hidden="true" />
+                  <div className="grid h-10 w-10 place-items-center rounded-full bg-amber-100 text-amber-700">
+                    <Zap size={20} />
                   </div>
-                  <h2 className="font-display text-xl font-600">Subscription</h2>
+                  <h2 className="text-xl font-semibold text-[#202A36]">Subscription</h2>
                 </div>
 
                 <div className="mb-5 grid gap-3 sm:grid-cols-3">
-                  <div className="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
-                    <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-faint">Plan</p>
-                    <p className="font-semibold capitalize text-white">{subscription.plan}</p>
+                  <div className="rounded-2xl border border-gray-100 bg-gray-50 p-4">
+                    <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-400">Plan</p>
+                    <p className="font-semibold capitalize text-[#202A36]">{subscription.plan}</p>
                   </div>
-                  <div className="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
-                    <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-faint">Amount</p>
-                    <p className="font-semibold text-white">{formatCurrency(subscription.price_usd)}/mo</p>
+                  <div className="rounded-2xl border border-gray-100 bg-gray-50 p-4">
+                    <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-400">Amount</p>
+                    <p className="font-semibold text-[#202A36]">{formatCurrency(subscription.price_usd)}/mo</p>
                   </div>
-                  <div className="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
-                    <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-faint">Status</p>
-                    <p className={`font-semibold capitalize ${subscription.status === "active" ? "text-accent" : "text-muted"}`}>
+                  <div className="rounded-2xl border border-gray-100 bg-gray-50 p-4">
+                    <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-400">Status</p>
+                    <p className={`font-semibold capitalize ${subscription.status === "active" ? "text-emerald-600" : "text-gray-500"}`}>
                       {subscription.status}
                     </p>
                   </div>
                 </div>
 
                 {cancelSuccess && (
-                  <div className="mb-4 flex items-center gap-2 rounded-2xl bg-accent/10 px-4 py-3 text-sm text-accent ring-1 ring-accent/25">
-                    <CheckCircle2 size={15} aria-hidden="true" />
+                  <div className="mb-4 flex items-center gap-2 rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+                    <CheckCircle2 size={15} />
                     Subscription cancelled. You keep Pro until the period ends.
                   </div>
                 )}
                 {cancelError && (
-                  <div className="mb-4 flex items-center gap-2 rounded-2xl bg-rose-500/15 px-4 py-3 text-sm text-rose-400 ring-1 ring-rose-500/30">
-                    <AlertCircle size={15} aria-hidden="true" />
+                  <div className="mb-4 flex items-center gap-2 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">
+                    <AlertCircle size={15} />
                     {cancelError}
                   </div>
                 )}
@@ -287,31 +290,31 @@ function AccountContent() {
                       <button
                         type="button"
                         onClick={() => setShowCancelConfirm(true)}
-                        className="btn-ghost inline-flex items-center gap-2 border-rose-500/40 px-5 py-2.5 text-sm text-rose-400 hover:border-rose-500/60 hover:bg-rose-500/10 focus-visible:ring-rose-400/50"
+                        className="inline-flex items-center gap-2 rounded-full border border-red-200 px-5 py-2.5 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2"
                       >
-                        <XCircle size={15} aria-hidden="true" />
+                        <XCircle size={15} />
                         Cancel subscription
                       </button>
                     ) : (
-                      <div className="rounded-2xl bg-rose-500/10 p-4 ring-1 ring-rose-500/25">
-                        <p className="mb-3 text-sm text-rose-300">
+                      <div className="rounded-2xl border border-red-100 bg-red-50 p-4">
+                        <p className="mb-3 text-sm font-medium text-red-800">
                           Cancel your Pro subscription? You will keep access until{" "}
-                          <strong className="text-white">{formatDate(subscription.current_period_end)}</strong>.
+                          <strong>{formatDate(subscription.current_period_end)}</strong>.
                         </p>
                         <div className="flex gap-3">
                           <button
                             type="button"
                             onClick={handleCancel}
                             disabled={cancelling}
-                            className="inline-flex items-center gap-2 rounded-full bg-rose-500 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-rose-600 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
+                            className="inline-flex items-center gap-2 rounded-full bg-red-600 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-700 disabled:opacity-60"
                           >
-                            {cancelling ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : null}
+                            {cancelling ? <Loader2 size={14} className="animate-spin" /> : null}
                             {cancelling ? "Cancelling…" : "Yes, cancel"}
                           </button>
                           <button
                             type="button"
                             onClick={() => setShowCancelConfirm(false)}
-                            className="btn-ghost px-5 py-2 text-sm"
+                            className="rounded-full border border-gray-200 bg-white px-5 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50"
                           >
                             Keep Pro
                           </button>
@@ -325,39 +328,39 @@ function AccountContent() {
 
             {/* Invoice history */}
             {invoices.length > 0 && (
-              <div className="reveal glass-strong rounded-3xl p-6" style={{ animationDelay: "300ms" }}>
+              <div className="rounded-3xl border border-gray-200 bg-white p-6 shadow-[0_24px_70px_rgba(32,42,54,0.08)]">
                 <div className="mb-5 flex items-center gap-3">
-                  <div className="grid h-10 w-10 place-items-center rounded-full bg-white/10">
-                    <Receipt size={20} className="text-accent2" aria-hidden="true" />
+                  <div className="grid h-10 w-10 place-items-center rounded-full bg-gray-100 text-[#202A36]">
+                    <Receipt size={20} />
                   </div>
-                  <h2 className="font-display text-xl font-600">Billing history</h2>
+                  <h2 className="text-xl font-semibold text-[#202A36]">Billing history</h2>
                 </div>
 
-                <div className="overflow-hidden rounded-2xl ring-1 ring-white/10">
+                <div className="overflow-hidden rounded-2xl border border-gray-200">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b border-white/10 bg-white/5">
-                        <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-faint">Date</th>
-                        <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-faint">Plan</th>
-                        <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-faint">Period</th>
-                        <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-faint">Amount</th>
-                        <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-faint">Status</th>
+                      <tr className="border-b border-gray-200 bg-gray-50">
+                        <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Date</th>
+                        <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Plan</th>
+                        <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Period</th>
+                        <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">Amount</th>
+                        <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">Status</th>
                       </tr>
                     </thead>
                     <tbody>
                       {invoices.map((inv, i) => (
-                        <tr key={inv.id} className={i < invoices.length - 1 ? "border-b border-white/5" : ""}>
-                          <td className="px-4 py-3 text-muted">{formatDate(inv.created_at)}</td>
-                          <td className="px-4 py-3 capitalize text-muted">{inv.plan}</td>
-                          <td className="px-4 py-3 text-faint">
+                        <tr key={inv.id} className={i < invoices.length - 1 ? "border-b border-gray-100" : ""}>
+                          <td className="px-4 py-3 text-gray-700">{formatDate(inv.created_at)}</td>
+                          <td className="px-4 py-3 capitalize text-gray-700">{inv.plan}</td>
+                          <td className="px-4 py-3 text-gray-500">
                             {formatDate(inv.period_start)} – {formatDate(inv.period_end)}
                           </td>
-                          <td className="px-4 py-3 text-right font-semibold text-white">
+                          <td className="px-4 py-3 text-right font-semibold text-[#202A36]">
                             {formatCurrency(inv.amount_usd)}
                           </td>
                           <td className="px-4 py-3 text-right">
-                            <span className="inline-flex items-center gap-1 rounded-full bg-accent/15 px-2.5 py-0.5 text-xs font-medium text-accent">
-                              <CheckCircle2 size={10} aria-hidden="true" />
+                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
+                              <CheckCircle2 size={10} />
                               {inv.status}
                             </span>
                           </td>
@@ -371,16 +374,16 @@ function AccountContent() {
 
             {/* No invoices for free users */}
             {!isPro && invoices.length === 0 && (
-              <div className="reveal glass-card rounded-3xl border border-dashed border-white/15 p-8 text-center" style={{ animationDelay: "300ms" }}>
-                <Receipt size={28} className="mx-auto mb-3 text-faint" aria-hidden="true" />
-                <p className="font-medium text-muted">No invoices yet</p>
-                <p className="mt-1 text-sm text-faint">Upgrade to Pro to unlock 200 recommendations/day.</p>
+              <div className="rounded-3xl border border-dashed border-gray-300 bg-white p-8 text-center">
+                <Receipt size={28} className="mx-auto mb-3 text-gray-300" />
+                <p className="font-medium text-gray-500">No invoices yet</p>
+                <p className="mt-1 text-sm text-gray-400">Upgrade to Pro to unlock 200 recommendations/day.</p>
                 <button
                   type="button"
                   onClick={() => router.push("/plans")}
-                  className="btn-primary mt-4"
+                  className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#202A36] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1a2229] active:scale-95"
                 >
-                  <Zap size={13} fill="currentColor" aria-hidden="true" />
+                  <Zap size={13} fill="currentColor" />
                   View plans
                 </button>
               </div>
