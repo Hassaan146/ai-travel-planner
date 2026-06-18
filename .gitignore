@@ -12,3 +12,16 @@ venv/
 .mypy_cache/
 
 *.tsbuildinfo
+
+# Environment files
+.env.*
+*.env
+*.env.*
+**/.env
+**/.env.*
+**/.env.local
+**/.env.*.local
+!.env.example
+!.env.*.example
+!**/.env.example
+!**/.env.*.example
