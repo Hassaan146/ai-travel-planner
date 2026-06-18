@@ -21,7 +21,5 @@ venv/
 **/.env.*
 **/.env.local
 **/.env.*.local
-!.env.example
-!.env.*.example
-!**/.env.example
-!**/.env.*.example
+.env.example
+**/.env.example
