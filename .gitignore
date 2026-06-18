@@ -23,3 +23,7 @@ venv/
 **/.env.*.local
 .env.example
 **/.env.example
+*.env.example
+**/*.env.example
+*.env.*.example
+**/*.env.*.example
