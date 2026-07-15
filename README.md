@@ -1,5 +1,9 @@
 # AI Travel Planner
 
+[![GitHub stars](https://img.shields.io/github/stars/Hassaan146/ai-travel-planner?style=flat)](https://github.com/Hassaan146/ai-travel-planner/stargazers)
+[![FastAPI](https://img.shields.io/badge/FastAPI-LangGraph-009688.svg)](backend/)
+[![Next.js 15](https://img.shields.io/badge/Next.js-15-black.svg)](frontend/)
+
 A passport-aware, budget-aware **AI travel recommendation MVP**. Instead of a generic travel
 blog, it behaves like a decision assistant: it takes your constraints (passport, budget,
 continents, interests, priorities), filters impossible options, scores destinations across
