@@ -1,5 +1,3 @@
-.env
-.env.local
 node_modules/
 .next/
 dist/
@@ -14,11 +12,8 @@ venv/
 *.tsbuildinfo
 
 # Environment files
-.env.*
 *.env
 *.env.*
-**/.env
-**/.env.*
 **/.env.local
 **/.env.*.local
 .env.example
@@ -27,3 +22,4 @@ venv/
 **/*.env.example
 *.env.*.example
 **/*.env.*.example
+config.bat
