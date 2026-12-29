@@ -1,3 +1,7 @@
+<a href="https://ai-travel-planner-crig.vercel.app"><img src="https://raw.githubusercontent.com/Hassaan146/Hassaan146/main/assets/work-skyelite.svg" width="100%" alt="SkyElite rules out trips you can't take, then ranks the ones you can" /></a>
+
+**[Open the live app](https://ai-travel-planner-crig.vercel.app)**
+
 # AI Travel Planner
 
 [![GitHub stars](https://img.shields.io/github/stars/Hassaan146/ai-travel-planner?style=flat)](https://github.com/Hassaan146/ai-travel-planner/stargazers)
